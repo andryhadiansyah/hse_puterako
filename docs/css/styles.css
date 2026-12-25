@@ -1,0 +1,119 @@
+.hse-clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border: 1px solid #007f5f;
+  border-radius: 10px;
+  background: rgba(11, 25, 44, 0.04);
+}
+
+.hse-clock-time {
+  font-size: 18px;
+  font-weight: 800;
+  color: #007f5f;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  letter-spacing: 1.5px;
+  line-height: 1.1;
+}
+
+.hse-clock-date {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.2;
+}
+
+@media (min-width: 640px) {
+  .hse-clock {
+    padding: 8px 14px;
+    gap: 12px;
+  }
+  .hse-clock-time {
+    font-size: 20px;
+  }
+}
+
+.admin-only {
+  display: none !important;
+}
+
+body.is-admin .admin-only {
+  display: inline-flex !important;
+}
+
+body.is-admin .admin-only-block {
+  display: block !important;
+}
+
+.admin-only-block {
+  display: none !important;
+}
+
+/* Scrollbar halus khusus Live Chat */
+.chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-scroll::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 999px;
+}
+
+/* =========================================================
+   Mode Cetak / Save as PDF Laporan Resmi HSE
+   ========================================================= */
+#print-area {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm 12mm 14mm 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body > *:not(#print-area) {
+    display: none !important;
+  }
+
+  #print-area {
+    display: block !important;
+    font-family: 'Inter', sans-serif;
+  }
+
+  #print-area .print-letterhead {
+    width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 14px;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #print-area table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 10px;
+  }
+
+  #print-area th,
+  #print-area td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  #print-area th {
+    background-color: #0B192C !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
