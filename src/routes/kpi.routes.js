@@ -68,12 +68,34 @@ router.get('/', (_req, res) => {
     LIMIT 6
   `).reverse();
 
+  const ptwPending = get("SELECT COUNT(*) AS total FROM permits WHERE status = 'Pending'");
+  const tbmToday = get(
+    "SELECT COUNT(*) AS total FROM tbm_attendances WHERE meeting_date = date('now', 'localtime')"
+  );
+  const compRows = all('SELECT expiry_date FROM compliance_items');
+  const today0 = new Date();
+  today0.setHours(0, 0, 0, 0);
+  let expiredCount = 0;
+  let expiringSoonCount = 0;
+  for (const rowItem of compRows) {
+    const exp = new Date(`${rowItem.expiry_date}T00:00:00`);
+    const days = Math.ceil((exp.getTime() - today0.getTime()) / (1000 * 60 * 60 * 24));
+    if (days < 0) expiredCount++;
+    else if (days <= 30) expiringSoonCount++;
+  }
+
   res.json({
     success: true,
     data: {
       ...formatKpiRow(row),
       whatsappHotline: env.whatsappHotline,
       alertEmail: env.alertEmail,
+      alerts: {
+        pendingPermits: Number(ptwPending?.total || 0),
+        expiredCompliance: expiredCount,
+        expiringSoonCompliance: expiringSoonCount,
+        tbmTodayCount: Number(tbmToday?.total || 0),
+      },
       reportSummary: {
         totalReports: Number(summary?.totalReports || 0),
         highRisk: Number(summary?.highRisk || 0),

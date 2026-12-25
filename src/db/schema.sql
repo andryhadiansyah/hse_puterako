@@ -60,6 +60,7 @@ CREATE TABLE IF NOT EXISTS smk3_documents (
 -- 5. Tabel Arsip Laporan & Upload Dokumen HSE (Fitur Utama)
 CREATE TABLE IF NOT EXISTS reports (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ticket_code TEXT UNIQUE,
   tanggal TEXT NOT NULL,
   pelapor TEXT NOT NULL,
   departemen TEXT NOT NULL,
@@ -112,3 +113,55 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 
 CREATE INDEX IF NOT EXISTS idx_chat_room ON chat_messages(room_id, id ASC);
 CREATE INDEX IF NOT EXISTS idx_chat_unread ON chat_messages(sender_role, is_read_by_admin);
+
+-- 8. Tabel Permit to Work (PTW) Digital + Approval Alur Kerja
+CREATE TABLE IF NOT EXISTS permits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  permit_code TEXT NOT NULL UNIQUE,
+  work_type TEXT NOT NULL,
+  applicant_name TEXT NOT NULL,
+  department TEXT NOT NULL,
+  location TEXT NOT NULL,
+  work_description TEXT NOT NULL,
+  start_datetime TEXT NOT NULL,
+  end_datetime TEXT NOT NULL,
+  checklist_json TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL DEFAULT 'Pending' CHECK (status IN ('Pending', 'Approved', 'Rejected', 'Closed')),
+  reviewed_by TEXT,
+  reviewed_at TEXT,
+  review_note TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_permits_status ON permits(status);
+
+-- 9. Tabel Monitoring Sertifikat, SIO, MCU & Aset APAR (Expiry Alert H-30)
+CREATE TABLE IF NOT EXISTS compliance_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  category TEXT NOT NULL,
+  name TEXT NOT NULL,
+  code_ref TEXT NOT NULL DEFAULT '',
+  owner_or_location TEXT NOT NULL,
+  issued_date TEXT,
+  expiry_date TEXT NOT NULL,
+  notes TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_compliance_expiry ON compliance_items(expiry_date ASC);
+
+-- 10. Tabel Absensi Toolbox Meeting (P5M) + Tanda Tangan Digital
+CREATE TABLE IF NOT EXISTS tbm_attendances (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  meeting_date TEXT NOT NULL,
+  topic TEXT NOT NULL,
+  location TEXT NOT NULL,
+  participant_name TEXT NOT NULL,
+  department TEXT NOT NULL,
+  signature_data TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_tbm_date ON tbm_attendances(meeting_date DESC);

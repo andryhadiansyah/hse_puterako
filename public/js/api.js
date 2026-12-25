@@ -113,6 +113,8 @@ window.HSEApi = (() => {
       const qs = params.toString();
       return request(qs ? `/api/reports?${qs}` : '/api/reports');
     },
+    trackReport: (ticketCode) =>
+      request(`/api/reports/track/${encodeURIComponent(ticketCode)}`),
     createReport: (formData) =>
       request('/api/reports', { method: 'POST', body: formData }),
     updateReport: (id, data) =>
@@ -186,5 +188,45 @@ window.HSEApi = (() => {
       `${API_BASE}/api/chat/stream?roomId=${encodeURIComponent(roomId)}`,
     getAdminChatStreamUrl: () =>
       `${API_BASE}/api/chat/admin/stream?token=${encodeURIComponent(getToken())}`,
+
+    // Permit to Work (PTW) Digital
+    createPermit: (payload) =>
+      request('/api/permits', { method: 'POST', body: payload }),
+    trackPermit: (permitCode) =>
+      request(`/api/permits/track/${encodeURIComponent(permitCode)}`),
+    getPermits: (status = '') =>
+      request(
+        status && status !== 'all'
+          ? `/api/permits?status=${encodeURIComponent(status)}`
+          : '/api/permits'
+      ),
+    reviewPermit: (id, payload) =>
+      request(`/api/permits/${id}/review`, { method: 'PATCH', body: payload }),
+    deletePermit: (id) =>
+      request(`/api/permits/${id}`, { method: 'DELETE' }),
+
+    // Monitoring Sertifikat, SIO, MCU & APAR
+    getCompliance: () => request('/api/compliance'),
+    createCompliance: (payload) =>
+      request('/api/compliance', { method: 'POST', body: payload }),
+    updateCompliance: (id, payload) =>
+      request(`/api/compliance/${id}`, { method: 'PUT', body: payload }),
+    deleteCompliance: (id) =>
+      request(`/api/compliance/${id}`, { method: 'DELETE' }),
+
+    // Absensi Toolbox Meeting (P5M) + Tanda Tangan Digital
+    submitTbm: (payload) =>
+      request('/api/tbm', { method: 'POST', body: payload }),
+    getTbm: (date = '') =>
+      request(date ? `/api/tbm?date=${encodeURIComponent(date)}` : '/api/tbm'),
+    deleteTbm: (id) => request(`/api/tbm/${id}`, { method: 'DELETE' }),
+
+    // Manajemen Multi-User & Role (Super Admin)
+    getUsers: () => request('/api/auth/users'),
+    createUser: (payload) =>
+      request('/api/auth/users', { method: 'POST', body: payload }),
+    updateUser: (id, payload) =>
+      request(`/api/auth/users/${id}`, { method: 'PUT', body: payload }),
+    deleteUser: (id) => request(`/api/auth/users/${id}`, { method: 'DELETE' }),
   };
 })();

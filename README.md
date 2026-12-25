@@ -13,6 +13,14 @@ Dibuat dengan **Node.js + Express + SQLite (`sql.js`)** supaya ringan, aman, nol
 - **Notifikasi Risiko Tinggi, WhatsApp & Email** — Alert banner otomatis kalau ada temuan Risiko Tinggi belum `Closed`, tombol **WA / Email / Salin** instan di tiap laporan, plus webhook opsional (`ALERT_WEBHOOK_URL`) untuk auto-kirim notifikasi via Fonnte/Wablas/n8n/Make.
 - **Analitik K3 & Backup Database** — Bar chart **Distribusi Risiko**, **Laporan per Departemen**, dan **Tren Bulanan (6 bulan terakhir, klik bar untuk filter bulan)**, serta tombol **Backup DB (.db)** 1 klik khusus Admin.
 - **Live Chat HSE Real-Time (AI-First + Handoff Admin)** — Pertama masuk, **Asisten AI HSE** langsung membalas pertanyaan seputar SOP, cara lapor K3, KPI, kegiatan rutin, regulasi, dan kontak kantor (otomatis jalan tanpa API key; bisa di-upgrade ke Google Gemini dengan mengisi `GEMINI_API_KEY` di `.env`). Begitu user klik **Hubungi Admin**, mengetik `"hubungi admin"`, atau mendeteksi kata **darurat**, percakapan langsung disambungkan ke **Inbox Admin HSE** secara real-time via SSE (`room_mode` & badge unread). Admin juga bisa mengembalikan chat ke mode AI kapan saja.
+- **Nomor Tiket & Cek Status (`HSE-YYYY-NNNN` / `PTW-YYYY-NNNN`)** — Karyawan langsung mendapat kode tiket setelah lapor dan bisa mengecek progres + bukti penyelesaian.
+- **Permit to Work (PTW) Digital** — Pengajuan izin kerja berisiko tinggi (Ketinggian, Listrik, Hot Work, Ruang Terbatas, Lifting) lengkap dengan checklist K3, Approval/Reject di `/admin`, & cetak PDF resmi.
+- **Monitoring Sertifikat, SIO, MCU & APAR** — Pelacakan masa berlaku dengan peringatan otomatis **H-30** dan badge `Expired`.
+- **Absensi Toolbox Meeting (P5M) + Tanda Tangan Digital** — Absen via HP pakai canvas tanda tangan, rekap di `/admin`, & cetak daftar hadir PDF ber-kop PUTERAKO.
+- **Generator Stiker QR Code Lokasi / APAR** — Cetak QR Code yang saat di-scan langsung mengisi kolom Lokasi di form laporan / PTW / P5M.
+- **Multi-User & Role** — `super_admin` (kelola akun, backup DB, hapus PTW), `hse_officer` (tindak lanjut/approval/close), & `viewer` (lihat dashboard & cetak saja).
+- **Auto-Kompres Foto & PWA** — Foto HP > 500 KB otomatis dikompres sebelum upload, dan portal bisa di-install ke Home Screen HP (`manifest.json` + `sw.js`).
+- **Sync GitHub Pages Otomatis** — Jalankan `npm.cmd run sync:pages` kapan saja untuk menyalin update dari `public/` ke `docs/`.
 - **Indikator Kinerja K3 (KPI) Dinamis** — Angka jam kerja aman, LTI, kepatuhan APD, skor audit, status (`Aman` / `Waspada` / `Siaga`), plus ringkasan otomatis jumlah laporan Open/In Progress/Closed.
 - **Direktori Dokumen Induk & SOP SMK3** — Admin bisa upload file SOP baru, ganti file yang sudah ada, atau hapus dokumen langsung dari browser.
 - **Kegiatan Rutin HSE** — Filter kategori + Admin bisa tambah/edit/hapus kartu kegiatan dari web.

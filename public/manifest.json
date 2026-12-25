@@ -1,0 +1,22 @@
+{
+  "name": "Portal HSE PT PUTERAKO INTI BUANA",
+  "short_name": "HSE PUTERAKO",
+  "description": "Sistem Manajemen Keselamatan & Kesehatan Kerja PT PUTERAKO INTI BUANA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B192C",
+  "theme_color": "#0B192C",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/logo-puterako.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "/assets/logo-puterako.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

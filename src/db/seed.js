@@ -12,7 +12,7 @@ async function seedDatabase() {
     const passwordHash = await bcrypt.hash(env.adminPassword, 10);
     run(
       `INSERT INTO users (username, password_hash, full_name, role)
-       VALUES (?, ?, ?, 'admin')`,
+       VALUES (?, ?, ?, 'super_admin')`,
       [env.adminUsername, passwordHash, env.adminFullName]
     );
   }
@@ -241,6 +241,89 @@ async function seedDatabase() {
           r.deskripsi,
           r.catatan_tindak_lanjut,
           r.original_filename,
+        ]
+      );
+    }
+  }
+
+  // 6. Seed contoh Permit to Work (PTW)
+  const ptwCount = get('SELECT COUNT(*) AS total FROM permits');
+  if (!ptwCount || Number(ptwCount.total) === 0) {
+    run(
+      `INSERT INTO permits
+        (permit_code, work_type, applicant_name, department, location, work_description, start_datetime, end_datetime, checklist_json, status, review_note)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pending', '')`,
+      [
+        'PTW-2026-0001',
+        'Bekerja di Ketinggian',
+        'Budi Santoso',
+        'Engineering & Maintenance',
+        'Atap Gudang Logistik Barat',
+        'Pemasangan lampu penerangan area gudang pada ketinggian 6 meter.',
+        '2026-12-26T08:00',
+        '2026-12-26T16:00',
+        JSON.stringify([
+          'Full Body Harness sudah diperiksa & layak pakai',
+          'Area bawah sudah dipasang barikade pengaman',
+          'Pekerja memiliki sertifikat bekerja di ketinggian',
+        ]),
+      ]
+    );
+  }
+
+  // 7. Seed contoh Monitoring Sertifikat, SIO, MCU & APAR
+  const compCount = get('SELECT COUNT(*) AS total FROM compliance_items');
+  if (!compCount || Number(compCount.total) === 0) {
+    const sampleItems = [
+      {
+        category: 'Sertifikat K3',
+        name: 'Sertifikat K3 Bekerja di Ketinggian (TKBT 2)',
+        code_ref: 'SRT-TKBT-014',
+        owner_or_location: 'Budi Santoso (Engineering)',
+        issued_date: '2024-01-15',
+        expiry_date: '2027-01-15',
+        notes: 'Segera jadwalkan perpanjangan H-30.',
+      },
+      {
+        category: 'APAR',
+        name: 'APAR Powder 6 Kg #04',
+        code_ref: 'APAR-GA-004',
+        owner_or_location: 'Gardu Panel Listrik Utama',
+        issued_date: '2025-12-20',
+        expiry_date: '2026-12-20',
+        notes: 'Perlu refill & uji tekanan ulang.',
+      },
+      {
+        category: 'SIO / Lisensi',
+        name: 'SIO Operator Forklift Kelas II',
+        code_ref: 'SIO-FL-009',
+        owner_or_location: 'Ahmad Fauzi (Logistik)',
+        issued_date: '2023-06-01',
+        expiry_date: '2028-06-01',
+        notes: 'Status aktif.',
+      },
+      {
+        category: 'MCU Pekerja',
+        name: 'Medical Check-Up Tahunan Tim Teknis',
+        code_ref: 'MCU-2026-ENG',
+        owner_or_location: 'Divisi Engineering & Maintenance',
+        issued_date: '2025-02-01',
+        expiry_date: '2027-01-20',
+        notes: 'Koordinasi dengan klinik rekanan.',
+      },
+    ];
+    for (const item of sampleItems) {
+      run(
+        `INSERT INTO compliance_items (category, name, code_ref, owner_or_location, issued_date, expiry_date, notes)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [
+          item.category,
+          item.name,
+          item.code_ref,
+          item.owner_or_location,
+          item.issued_date,
+          item.expiry_date,
+          item.notes,
         ]
       );
     }

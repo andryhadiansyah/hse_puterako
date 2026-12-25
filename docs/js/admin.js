@@ -6,11 +6,15 @@
   const TAB_TITLES = {
     overview: 'Ringkasan K3',
     reports: 'Kelola Laporan & Tindak Lanjut',
+    permits: 'Persetujuan Permit to Work (PTW)',
+    compliance: 'Monitoring Sertifikat, SIO, MCU & APAR',
+    tbm: 'Rekap Absensi Toolbox Meeting (P5M)',
+    qrcode: 'Generator QR Code Lokasi / APAR',
     kpi: 'Update Indikator Kinerja K3',
     documents: 'Dokumen Induk & SOP SMK3',
     activities: 'Manajemen Kegiatan HSE',
     chat: 'Inbox Live Chat HSE',
-    settings: 'Pengaturan & Backup Database',
+    settings: 'Pengaturan, Role & Backup Database',
   };
 
   const state = {
@@ -311,6 +315,8 @@
 
     if (tabName === 'chat') {
       loadChatRooms();
+    } else if (window.HSEAdminModules && typeof window.HSEAdminModules.onTab === 'function') {
+      window.HSEAdminModules.onTab(tabName);
     }
   }
 
@@ -328,6 +334,16 @@
     state.user = user;
     document.getElementById('admin-user-label').textContent =
       user.fullName || user.username;
+    const rolePill = document.getElementById('admin-role-pill');
+    if (rolePill) {
+      const labels = {
+        super_admin: 'Super Admin',
+        admin: 'Super Admin',
+        hse_officer: 'Petugas HSE',
+        viewer: 'Viewer',
+      };
+      rolePill.textContent = labels[user.role] || user.role;
+    }
     document.getElementById('admin-login-screen').classList.add('hidden');
     document.getElementById('admin-app').classList.remove('hidden');
 
@@ -339,6 +355,9 @@
       loadChatRooms(),
     ]);
     connectAdminChatStream();
+    if (window.HSEAdminModules && typeof window.HSEAdminModules.init === 'function') {
+      window.HSEAdminModules.init(user);
+    }
   }
 
   // =========================================================
@@ -379,6 +398,29 @@
     // Settings info
     document.getElementById('info-wa').textContent = state.whatsappHotline;
     document.getElementById('info-email').textContent = state.alertEmail;
+
+    if (kpi.alerts) {
+      const pendingPtw = Number(kpi.alerts.pendingPermits || 0);
+      const compAlert =
+        Number(kpi.alerts.expiredCompliance || 0) +
+        Number(kpi.alerts.expiringSoonCompliance || 0);
+      const tbmToday = Number(kpi.alerts.tbmTodayCount || 0);
+
+      document.getElementById('ov-ptw-pending').textContent = pendingPtw;
+      document.getElementById('ov-comp-alert').textContent = compAlert;
+      document.getElementById('ov-tbm-today').textContent = tbmToday;
+
+      const ptwBadge = document.getElementById('sidebar-ptw-badge');
+      if (ptwBadge) {
+        ptwBadge.textContent = pendingPtw;
+        ptwBadge.classList.toggle('hidden', pendingPtw === 0);
+      }
+      const compBadge = document.getElementById('sidebar-comp-badge');
+      if (compBadge) {
+        compBadge.textContent = compAlert;
+        compBadge.classList.toggle('hidden', compAlert === 0);
+      }
+    }
 
     if (kpi.reportSummary) {
       const s = kpi.reportSummary;
@@ -474,6 +516,7 @@
           return `
             <tr class="hover:bg-slate-50">
               <td class="py-3.5 px-4 align-top">
+                <div class="text-[10px] font-bold text-slate-400">${escapeHtml(r.ticketCode || `HSE-${r.id}`)}</div>
                 <div class="font-bold text-navy-900">${escapeHtml(r.pelapor)}</div>
                 <div class="text-[11px] text-slate-500">${escapeHtml(r.departemen)}</div>
                 <div class="text-[11px] text-emerald-700 font-medium">${escapeHtml(r.tanggal)}</div>
@@ -1364,6 +1407,17 @@
       showLoginScreen();
     }
   }
+
+  // Ekspos helper untuk admin-modules.js (PTW, Sertifikat/APAR, P5M, QR, Users)
+  window.HSEAdminShared = {
+    escapeHtml,
+    showToast,
+    openModal,
+    closeModal,
+    triggerPrintWithLetterhead,
+    refreshKpi: loadKpi,
+    getCurrentUser: () => state.user,
+  };
 
   init();
 })();

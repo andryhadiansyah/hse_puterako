@@ -62,6 +62,9 @@ const updateReportSchema = z.object({
 function formatReport(row) {
   return {
     id: Number(row.id),
+    ticketCode:
+      row.ticket_code ||
+      `HSE-${String(row.tanggal || new Date().getFullYear()).slice(0, 4)}-${String(row.id).padStart(4, '0')}`,
     tanggal: row.tanggal,
     pelapor: row.pelapor,
     departemen: row.departemen,
@@ -131,6 +134,7 @@ router.get('/export/csv', (req, res) => {
   );
 
   const columns = [
+    { key: 'ticket_code', label: 'Kode Tiket' },
     { key: 'id', label: 'ID' },
     { key: 'tanggal', label: 'Tanggal' },
     { key: 'pelapor', label: 'Pelapor' },
@@ -173,6 +177,31 @@ router.get('/', (req, res) => {
   });
 });
 
+// GET /api/reports/track/:ticketCode (Publik — cek status laporan berdasarkan nomor tiket)
+router.get('/track/:ticketCode', (req, res) => {
+  const raw = String(req.params.ticketCode || '').trim().toUpperCase();
+  if (!/^HSE-\d{4}-\d{1,6}$/.test(raw) && !/^HSE-\d{1,6}$/.test(raw)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Format kode tiket tidak valid (contoh: HSE-2026-0001).',
+    });
+  }
+
+  let row = get('SELECT * FROM reports WHERE UPPER(ticket_code) = ?', [raw]);
+  if (!row && /^HSE-\d{1,6}$/.test(raw)) {
+    const id = Number(raw.replace('HSE-', ''));
+    row = get('SELECT * FROM reports WHERE id = ?', [id]);
+  }
+  if (!row) {
+    return res.status(404).json({
+      success: false,
+      message: `Laporan dengan kode tiket "${raw}" tidak ditemukan.`,
+    });
+  }
+
+  res.json({ success: true, data: formatReport(row) });
+});
+
 // GET /api/reports/:id
 router.get('/:id', (req, res) => {
   const id = Number(req.params.id);
@@ -183,6 +212,31 @@ router.get('/:id', (req, res) => {
   const row = get('SELECT * FROM reports WHERE id = ?', [id]);
   if (!row) {
     return res.status(404).json({ success: false, message: 'Laporan tidak ditemukan.' });
+  }
+
+  res.json({ success: true, data: formatReport(row) });
+});
+
+// GET /api/reports/track/:ticketCode (Publik — cek status laporan berdasarkan nomor tiket)
+router.get('/track/:ticketCode', (req, res) => {
+  const raw = String(req.params.ticketCode || '').trim().toUpperCase();
+  if (!/^HSE-\d{4}-\d{1,6}$/.test(raw) && !/^HSE-\d{1,6}$/.test(raw)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Format kode tiket tidak valid (contoh: HSE-2026-0001).',
+    });
+  }
+
+  let row = get('SELECT * FROM reports WHERE UPPER(ticket_code) = ?', [raw]);
+  if (!row && /^HSE-\d{1,6}$/.test(raw)) {
+    const id = Number(raw.replace('HSE-', ''));
+    row = get('SELECT * FROM reports WHERE id = ?', [id]);
+  }
+  if (!row) {
+    return res.status(404).json({
+      success: false,
+      message: `Laporan dengan kode tiket "${raw}" tidak ditemukan.`,
+    });
   }
 
   res.json({ success: true, data: formatReport(row) });
@@ -260,7 +314,12 @@ router.post('/', submitLimiter, uploadReportFile.single('file'), (req, res, next
       ]
     );
 
-    const created = get('SELECT * FROM reports WHERE id = ?', [result.lastInsertRowid]);
+    const createdId = result.lastInsertRowid;
+    const year = parsed.tanggal.slice(0, 4);
+    const ticketCode = `HSE-${year}-${String(createdId).padStart(4, '0')}`;
+    run('UPDATE reports SET ticket_code = ? WHERE id = ?', [ticketCode, createdId]);
+
+    const created = get('SELECT * FROM reports WHERE id = ?', [createdId]);
     const formatted = formatReport(created);
 
     // Kirim notif webhook opsional (jika ALERT_WEBHOOK_URL dikonfigurasi di .env)
@@ -268,7 +327,7 @@ router.post('/', submitLimiter, uploadReportFile.single('file'), (req, res, next
 
     res.status(201).json({
       success: true,
-      message: 'Laporan K3 & dokumen berhasil diunggah ke sistem!',
+      message: `Laporan berhasil dikirim! Kode Tiket: ${ticketCode}`,
       data: formatted,
     });
   } catch (err) {
@@ -278,6 +337,31 @@ router.post('/', submitLimiter, uploadReportFile.single('file'), (req, res, next
     }
     next(err);
   }
+});
+
+// GET /api/reports/track/:ticketCode (Publik — cek status laporan berdasarkan nomor tiket)
+router.get('/track/:ticketCode', (req, res) => {
+  const raw = String(req.params.ticketCode || '').trim().toUpperCase();
+  if (!/^HSE-\d{4}-\d{1,6}$/.test(raw) && !/^HSE-\d{1,6}$/.test(raw)) {
+    return res.status(400).json({
+      success: false,
+      message: 'Format kode tiket tidak valid (contoh: HSE-2026-0001).',
+    });
+  }
+
+  let row = get('SELECT * FROM reports WHERE UPPER(ticket_code) = ?', [raw]);
+  if (!row && /^HSE-\d{1,6}$/.test(raw)) {
+    const id = Number(raw.replace('HSE-', ''));
+    row = get('SELECT * FROM reports WHERE id = ?', [id]);
+  }
+  if (!row) {
+    return res.status(404).json({
+      success: false,
+      message: `Laporan dengan kode tiket "${raw}" tidak ditemukan.`,
+    });
+  }
+
+  res.json({ success: true, data: formatReport(row) });
 });
 
 // GET /api/reports/:id/close-file (Download / Preview bukti penyelesaian close-out)

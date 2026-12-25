@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin HSE | Dashboard Manajemen K3 PT PUTERAKO INTI BUANA</title>
     <link rel="icon" type="image/jpeg" href="./assets/logo-puterako.jpg">
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#0B192C">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,7 +64,7 @@
                     <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Password</label>
                     <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
                 </div>
-                <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">Mode GitHub Pages (data tersimpan di browser ini) • Demo: <strong>admin</strong> / <strong>AdminHSE2026!</strong></p>
+                <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-center">Mode GitHub Pages (data tersimpan di browser ini) â€¢ Demo: <strong>admin</strong> / <strong>AdminHSE2026!</strong></p>
                 <button id="login-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-colors flex items-center justify-center gap-2">
                     <i class="fa-solid fa-right-to-bracket"></i>
                     <span>Masuk ke Dashboard</span>
@@ -103,6 +105,28 @@
                 <button type="button" data-tab="reports" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
                     <i class="fa-solid fa-clipboard-list w-4 text-center"></i>
                     <span>Kelola Laporan</span>
+                </button>
+                <button type="button" data-tab="permits" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-file-signature w-4 text-center"></i>
+                        <span>Permit to Work</span>
+                    </span>
+                    <span id="sidebar-ptw-badge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-amber-500 text-navy-950 text-[10px] font-bold flex items-center justify-center">0</span>
+                </button>
+                <button type="button" data-tab="compliance" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-certificate w-4 text-center"></i>
+                        <span>Sertifikat &amp; APAR</span>
+                    </span>
+                    <span id="sidebar-comp-badge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                </button>
+                <button type="button" data-tab="tbm" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-pen-nib w-4 text-center"></i>
+                    <span>Absensi P5M</span>
+                </button>
+                <button type="button" data-tab="qrcode" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-qrcode w-4 text-center"></i>
+                    <span>QR Code Lokasi</span>
                 </button>
                 <button type="button" data-tab="kpi" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
                     <i class="fa-solid fa-chart-line w-4 text-center"></i>
@@ -158,6 +182,7 @@
                             <i class="fa-solid fa-user-shield text-xs"></i>
                         </div>
                         <span id="admin-user-label" class="hidden md:inline font-semibold text-navy-900">Administrator HSE</span>
+                        <span id="admin-role-pill" class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold uppercase">Super Admin</span>
                     </div>
                 </div>
             </header>
@@ -180,6 +205,31 @@
                         </div>
                         <button id="overview-filter-high-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0">
                             Tindak Lanjuti
+                        </button>
+                    </div>
+
+                    <!-- Ringkasan Cepat Operasional: PTW, Sertifikat/APAR, P5M -->
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <button type="button" data-goto-tab="permits" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-amber-400 p-4 shadow-sm flex items-center justify-between gap-3 transition-colors">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase text-slate-500">PTW Pending</div>
+                                <div id="ov-ptw-pending" class="font-display font-extrabold text-xl text-navy-900 mt-0.5">0</div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fa-solid fa-file-signature"></i></div>
+                        </button>
+                        <button type="button" data-goto-tab="compliance" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-rose-400 p-4 shadow-sm flex items-center justify-between gap-3 transition-colors">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase text-slate-500">Sertifikat / APAR Alert</div>
+                                <div id="ov-comp-alert" class="font-display font-extrabold text-xl text-rose-600 mt-0.5">0</div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center"><i class="fa-solid fa-certificate"></i></div>
+                        </button>
+                        <button type="button" data-goto-tab="tbm" class="text-left bg-white rounded-2xl border border-slate-200 hover:border-emerald-400 p-4 shadow-sm flex items-center justify-between gap-3 transition-colors">
+                            <div>
+                                <div class="text-[11px] font-bold uppercase text-slate-500">Absensi P5M Hari Ini</div>
+                                <div id="ov-tbm-today" class="font-display font-extrabold text-xl text-emerald-700 mt-0.5">0</div>
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fa-solid fa-pen-nib"></i></div>
                         </button>
                     </div>
 
@@ -464,8 +514,155 @@
                     </div>
                 </section>
 
+                <!-- TAB BARU: PERMIT TO WORK (PTW) -->
+                <section id="tab-permits" class="tab-panel hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-navy-900">Persetujuan Permit to Work (PTW)</h3>
+                                <p class="text-xs text-slate-500">Review, Approve/Reject, atau cetak surat izin kerja ber-kop PUTERAKO.</p>
+                            </div>
+                            <select id="ptw-filter-status" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs">
+                                <option value="all">Semua Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Approved">Approved</option>
+                                <option value="Rejected">Rejected</option>
+                                <option value="Closed">Closed</option>
+                            </select>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                    <tr>
+                                        <th class="py-3 px-4">Kode &amp; Jenis</th>
+                                        <th class="py-3 px-4">Pemohon &amp; Lokasi</th>
+                                        <th class="py-3 px-4">Jadwal</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ptw-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB BARU: MONITORING SERTIFIKAT, SIO, MCU & APAR -->
+                <section id="tab-compliance" class="tab-panel hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-navy-900">Monitoring Masa Berlaku Sertifikat, SIO, MCU &amp; APAR</h3>
+                                <p id="comp-summary-text" class="text-xs text-slate-500">Peringatan otomatis H-30 sebelum kedaluwarsa.</p>
+                            </div>
+                            <button id="comp-add-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+                                <i class="fa-solid fa-plus"></i> Tambah Data
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                    <tr>
+                                        <th class="py-3 px-4">Kategori &amp; Nama</th>
+                                        <th class="py-3 px-4">Pemilik / Lokasi</th>
+                                        <th class="py-3 px-4">Berlaku s/d</th>
+                                        <th class="py-3 px-4">Status</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="comp-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB BARU: ABSENSI TOOLBOX MEETING (P5M) -->
+                <section id="tab-tbm" class="tab-panel hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-navy-900">Rekap Absensi Toolbox Meeting (P5M)</h3>
+                                <p class="text-xs text-slate-500">Daftar hadir harian lengkap dengan tanda tangan digital peserta.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <input id="tbm-filter-date" type="date" class="px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs">
+                                <button id="tbm-print-btn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white text-xs font-semibold">
+                                    <i class="fa-solid fa-print"></i> Cetak Daftar Hadir
+                                </button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                    <tr>
+                                        <th class="py-3 px-4">Tanggal &amp; Topik</th>
+                                        <th class="py-3 px-4">Peserta &amp; Divisi</th>
+                                        <th class="py-3 px-4">Lokasi</th>
+                                        <th class="py-3 px-4">Tanda Tangan</th>
+                                        <th class="py-3 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbm-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB BARU: GENERATOR QR CODE LOKASI / APAR -->
+                <section id="tab-qrcode" class="tab-panel hidden">
+                    <div class="grid lg:grid-cols-12 gap-6 max-w-5xl">
+                        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-navy-900">Generator Stiker QR Code Lokasi</h3>
+                                <p class="text-xs text-slate-500 mt-1">Tempel QR di APAR, gudang, atau panel listrik. Saat di-scan HP, form otomatis terisi lokasi tersebut!</p>
+                            </div>
+                            <form id="qr-form" class="space-y-3">
+                                <div>
+                                    <label for="qr-lokasi" class="block text-xs font-bold uppercase text-slate-700 mb-1">Nama Lokasi / Aset *</label>
+                                    <input id="qr-lokasi" type="text" required value="Gudang Logistik Utama" placeholder="Contoh: APAR #04 Gardu Panel" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                                <div>
+                                    <label for="qr-mode" class="block text-xs font-bold uppercase text-slate-700 mb-1">Arahkan QR Ke</label>
+                                    <select id="qr-mode" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50">
+                                        <option value="report">Form Laporan / Hazard</option>
+                                        <option value="ptw">Pengajuan Permit to Work (PTW)</option>
+                                        <option value="tbm">Absensi Toolbox Meeting (P5M)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="qr-risiko" class="block text-xs font-bold uppercase text-slate-700 mb-1">Default Risiko (opsional)</label>
+                                    <select id="qr-risiko" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50">
+                                        <option value="">Biarkan user memilih</option>
+                                        <option value="Rendah">Rendah</option>
+                                        <option value="Sedang">Sedang</option>
+                                        <option value="Tinggi">Tinggi</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white text-sm font-semibold">
+                                    <i class="fa-solid fa-qrcode mr-1.5"></i> Buat QR Code
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 flex flex-col items-center justify-center text-center gap-4">
+                            <div class="border-2 border-navy-900 rounded-2xl p-5 max-w-xs w-full bg-white">
+                                <img src="./assets/logo-puterako.jpg" alt="PUTERAKO" class="h-7 w-auto mx-auto mb-2 object-contain">
+                                <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-2">Scan Untuk Lapor / Inspeksi K3</div>
+                                <img id="qr-preview-img" src="" alt="QR Code Preview" class="w-48 h-48 mx-auto rounded-lg border border-slate-200 bg-slate-50">
+                                <div id="qr-preview-label" class="font-display font-bold text-sm text-navy-900 mt-3">Gudang Logistik Utama</div>
+                            </div>
+                            <div class="text-[11px] text-slate-500 break-all max-w-md" id="qr-preview-url"></div>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="qr-copy-url-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold"><i class="fa-regular fa-copy mr-1"></i>Salin Link</button>
+                                <button id="qr-print-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"><i class="fa-solid fa-print mr-1"></i>Cetak Stiker PDF</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- TAB 7: PENGATURAN & BACKUP -->
-                <section id="tab-settings" class="tab-panel hidden grid md:grid-cols-2 gap-6 max-w-4xl">
+                <section id="tab-settings" class="tab-panel hidden space-y-6 max-w-5xl">
+                    <div class="grid md:grid-cols-2 gap-6">
                     <!-- Ganti Password -->
                     <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
                         <h3 class="font-display font-bold text-base text-navy-900 mb-1">Ganti Password Admin</h3>
@@ -500,6 +697,33 @@
                             <div class="flex justify-between gap-2"><span class="text-slate-500">WhatsApp Hotline:</span><strong id="info-wa">-</strong></div>
                             <div class="flex justify-between gap-2"><span class="text-slate-500">Email Notifikasi:</span><strong id="info-email">-</strong></div>
                             <p class="text-[11px] text-slate-400 pt-2 border-t border-slate-100">Ubah nilai <code>WHATSAPP_HOTLINE</code>, <code>ALERT_EMAIL</code>, <code>ALERT_WEBHOOK_URL</code>, atau <code>GEMINI_API_KEY</code> di file <code>.env</code>.</p>
+                        </div>
+                    </div>
+                    </div>
+
+                    <!-- Manajemen Multi-User & Role (Khusus Super Admin) -->
+                    <div id="users-management-card" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100 mb-4">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-navy-900">Manajemen Akun &amp; Role Pengguna</h3>
+                                <p class="text-xs text-slate-500">Tambahkan akun untuk <strong>Petugas HSE</strong> (tindak lanjut &amp; approval) atau <strong>Viewer / Direksi</strong> (lihat &amp; cetak saja).</p>
+                            </div>
+                            <button id="user-add-btn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+                                <i class="fa-solid fa-user-plus mr-1"></i> Tambah Akun
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 text-[11px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-2.5 px-3">Username</th>
+                                        <th class="py-2.5 px-3">Nama Lengkap</th>
+                                        <th class="py-2.5 px-3">Role</th>
+                                        <th class="py-2.5 px-3 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
                         </div>
                     </div>
                 </section>
@@ -686,10 +910,126 @@
         </div>
     </div>
 
+    <!-- Modal Tambah / Edit Sertifikat & APAR -->
+    <div id="comp-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 id="comp-modal-title" class="font-display font-bold text-lg text-navy-900">Tambah Data Sertifikat / APAR</h3>
+                <button type="button" data-close-modal="comp-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="comp-form" class="space-y-3">
+                <input type="hidden" id="comp-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="comp-category" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kategori *</label>
+                        <select id="comp-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                            <option value="Sertifikat K3">Sertifikat K3</option>
+                            <option value="SIO / Lisensi">SIO / Lisensi</option>
+                            <option value="MCU Pekerja">MCU Pekerja</option>
+                            <option value="APAR">APAR</option>
+                            <option value="Hydrant / P3K">Hydrant / P3K</option>
+                            <option value="Alat Angkat / Riksa Uji">Alat Angkat / Riksa Uji</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="comp-code" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kode / No. Ref</label>
+                        <input id="comp-code" type="text" placeholder="APAR-01 / SRT-12" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label for="comp-name" class="block text-xs font-bold uppercase text-slate-700 mb-1">Nama Sertifikat / Aset *</label>
+                    <input id="comp-name" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label for="comp-owner" class="block text-xs font-bold uppercase text-slate-700 mb-1">Pemilik / Lokasi *</label>
+                    <input id="comp-owner" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="comp-issued" class="block text-xs font-bold uppercase text-slate-700 mb-1">Tgl Terbit</label>
+                        <input id="comp-issued" type="date" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+                    <div>
+                        <label for="comp-expiry" class="block text-xs font-bold uppercase text-slate-700 mb-1">Tgl Expired *</label>
+                        <input id="comp-expiry" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                    </div>
+                </div>
+                <div>
+                    <label for="comp-notes" class="block text-xs font-bold uppercase text-slate-700 mb-1">Catatan</label>
+                    <textarea id="comp-notes" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan Data</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Akun Pengguna -->
+    <div id="user-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="font-display font-bold text-lg text-navy-900">Tambah Akun Baru</h3>
+                <button type="button" data-close-modal="user-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="user-form" class="space-y-3">
+                <div>
+                    <label for="u-username" class="block text-xs font-bold uppercase text-slate-700 mb-1">Username *</label>
+                    <input id="u-username" type="text" required minlength="3" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label for="u-fullname" class="block text-xs font-bold uppercase text-slate-700 mb-1">Nama Lengkap *</label>
+                    <input id="u-fullname" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label for="u-role" class="block text-xs font-bold uppercase text-slate-700 mb-1">Role *</label>
+                    <select id="u-role" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <option value="hse_officer">Petugas HSE (Operator)</option>
+                        <option value="viewer">Direksi / Viewer (Lihat Saja)</option>
+                        <option value="super_admin">Super Admin</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="u-password" class="block text-xs font-bold uppercase text-slate-700 mb-1">Password (min. 8 karakter) *</label>
+                    <input id="u-password" type="password" required minlength="8" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Simpan Akun</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Review PTW -->
+    <div id="ptw-review-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div>
+                    <h3 class="font-display font-bold text-base text-navy-900">Review Permit to Work</h3>
+                    <p id="ptw-review-subtitle" class="text-[11px] text-slate-500">-</p>
+                </div>
+                <button type="button" data-close-modal="ptw-review-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form id="ptw-review-form" class="space-y-3.5">
+                <input type="hidden" id="ptw-review-id">
+                <div>
+                    <label for="ptw-review-status" class="block text-xs font-bold uppercase text-slate-700 mb-1">Keputusan HSE *</label>
+                    <select id="ptw-review-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <option value="Approved">Approved (Disetujui)</option>
+                        <option value="Rejected">Rejected (Ditolak)</option>
+                        <option value="Closed">Closed (Pekerjaan Selesai)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="ptw-review-note" class="block text-xs font-bold uppercase text-slate-700 mb-1">Catatan Reviewer</label>
+                    <textarea id="ptw-review-note" rows="3" placeholder="Contoh: Wajib didampingi pengawas listrik & pasang LOTO." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan Keputusan PTW</button>
+            </form>
+        </div>
+    </div>
+
     <!-- Area Cetak / PDF Ber-kop PUTERAKO -->
     <div id="print-area"></div>
 
     <script src="./js/api.js"></script>
     <script src="./js/admin.js"></script>
+    <script src="./js/admin-modules.js"></script>
 </body>
 </html>

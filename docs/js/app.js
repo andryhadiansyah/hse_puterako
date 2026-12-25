@@ -914,6 +914,21 @@
       fileNameDisplay.textContent = file.name;
       filePreview.classList.remove('hidden');
       filePreview.classList.add('flex');
+
+      // Auto-kompres foto kamera HP (> 500 KB) agar hemat kuota & storage
+      if (
+        /^image\/(jpeg|png)$/i.test(file.type) &&
+        file.size > 500 * 1024 &&
+        typeof compressImageFile === 'function'
+      ) {
+        compressImageFile(file).then((compressed) => {
+          if (compressed && compressed.size < file.size) {
+            state.selectedFile = compressed;
+            const savedKb = Math.round((file.size - compressed.size) / 1024);
+            fileNameDisplay.textContent = `${compressed.name} (dikompres -${savedKb} KB)`;
+          }
+        });
+      }
     }
 
     function clearSelection() {
@@ -1301,10 +1316,20 @@
           .scrollIntoView({ behavior: 'smooth', block: 'center' });
       });
 
-    // Delegasi tombol Cetak / Salin Teks di dalam modal detail
+    // Delegasi tombol Cetak / Salin Teks / Salin Tiket di dalam modal detail
     document
       .getElementById('modal-extra-actions')
       .addEventListener('click', async (e) => {
+        const ticketBtn = e.target.closest('button[data-action="copy-ticket-code"]');
+        if (ticketBtn) {
+          try {
+            await navigator.clipboard.writeText(ticketBtn.dataset.code || '');
+            showNotification(`Kode tiket ${ticketBtn.dataset.code} disalin!`);
+          } catch (_err) {
+            showNotification('Gagal menyalin kode tiket.', 'error');
+          }
+          return;
+        }
         const printBtn = e.target.closest('button[data-action="print-single-report"]');
         if (printBtn) {
           const record = state.reports.find(
@@ -1342,6 +1367,7 @@
           printSingleReport(record);
         } else if (btn.dataset.action === 'view-report') {
           const rows = [
+            { label: 'Kode Tiket', text: record.ticketCode || `HSE-${record.id}` },
             { label: 'Pelapor', text: `${record.pelapor} (${record.departemen})` },
             { label: 'Lokasi', text: record.lokasi },
             { label: 'Tanggal', text: record.tanggal },
@@ -1504,9 +1530,29 @@
         document.getElementById('tanggalKegiatan').valueAsDate = new Date();
         clearSelectedFile();
         await Promise.all([loadReports(), loadKpi()]);
+        const ticket = res.data && res.data.ticketCode ? res.data.ticketCode : '';
+        if (ticket) {
+          openDetailModal(
+            'Laporan Berhasil Terkirim!',
+            `Tiket: ${ticket}`,
+            [
+              {
+                label: 'Kode Tiket Anda',
+                text: `${ticket} — simpan kode ini untuk cek progres laporan kapan saja di kolom "Cek Status Laporan / PTW".`,
+              },
+              {
+                label: 'Status Saat Ini',
+                text: res.data.status || 'Open',
+              },
+            ],
+            `<button type="button" data-action="copy-ticket-code" data-code="${escapeHtml(
+              ticket
+            )}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"><i class="fa-regular fa-copy mr-1"></i>Salin Kode Tiket</button>`
+          );
+        }
         if (res.data && res.data.risiko === 'Tinggi') {
           showNotification(
-            'Laporan RISIKO TINGGI terkirim! Klik detail laporan untuk meneruskan via WhatsApp.',
+            `Laporan RISIKO TINGGI (${ticket}) terkirim! Segera teruskan via WhatsApp.`,
             'info'
           );
         } else {
@@ -2120,6 +2166,301 @@
   }
 
   // =========================================================
+  // Auto-Kompres Foto Upload (HTML5 Canvas)
+  // =========================================================
+  function compressImageFile(file) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX_W = 1600;
+          let { width, height } = img;
+          if (width > MAX_W) {
+            height = Math.round((height * MAX_W) / width);
+            width = MAX_W;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) return resolve(file);
+              const safeName = file.name.replace(/\.png$/i, '.jpg');
+              resolve(
+                new File([blob], safeName, {
+                  type: 'image/jpeg',
+                  lastModified: Date.now(),
+                })
+              );
+            },
+            'image/jpeg',
+            0.78
+          );
+        };
+        img.onerror = () => resolve(file);
+        img.src = String(reader.result || '');
+      };
+      reader.onerror = () => resolve(file);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // =========================================================
+  // Tracking Tiket, Permit to Work (PTW), & Absensi P5M + TTD
+  // =========================================================
+  function setupEnhancedPublicFeatures() {
+    // 1. Cek Status Tiket Laporan / PTW
+    const trackForm = document.getElementById('track-ticket-form');
+    if (trackForm) {
+      trackForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('track-ticket-input').value.trim().toUpperCase();
+        if (!code) return;
+        try {
+          if (code.startsWith('PTW-')) {
+            const res = await window.HSEApi.trackPermit(code);
+            const p = res.data;
+            const rows = [
+              { label: 'Kode PTW', text: p.permitCode },
+              { label: 'Status', text: p.status },
+              { label: 'Jenis Pekerjaan', text: p.workType },
+              { label: 'Pemohon', text: `${p.applicantName} (${p.department})` },
+              { label: 'Lokasi', text: p.location },
+              { label: 'Jadwal', text: `${p.startDatetime.replace('T', ' ')} s/d ${p.endDatetime.replace('T', ' ')}` },
+              { label: 'Uraian', text: p.workDescription },
+            ];
+            if (p.reviewedBy) {
+              rows.push({
+                label: 'Direview Oleh',
+                text: `${p.reviewedBy}${p.reviewedAt ? ` (${p.reviewedAt})` : ''}`,
+              });
+            }
+            if (p.reviewNote) {
+              rows.push({ label: 'Catatan HSE', text: p.reviewNote });
+            }
+            openDetailModal(p.workType, `PTW: ${p.status}`, rows);
+          } else {
+            const res = await window.HSEApi.trackReport(code);
+            const r = res.data;
+            const rows = [
+              { label: 'Kode Tiket', text: r.ticketCode || `HSE-${r.id}` },
+              { label: 'Status', text: r.status },
+              { label: 'Risiko', text: r.risiko },
+              { label: 'Tanggal', text: r.tanggal },
+              { label: 'Lokasi', text: r.lokasi },
+              { label: 'Deskripsi', text: r.deskripsi },
+            ];
+            if (r.catatanTindakLanjut) {
+              rows.push({ label: 'Catatan HSE', text: r.catatanTindakLanjut });
+            }
+            if (r.closedAt) {
+              rows.push({
+                label: 'Ditutup (Closed)',
+                text: `${r.closedAt}${r.closedBy ? ` oleh ${r.closedBy}` : ''}`,
+              });
+            }
+            let closePreview = '';
+            if (r.hasCloseFile && r.closeFileUrl) {
+              const lowerC = String(r.closeFileName || '').toLowerCase();
+              const inlineClose = r.closeFileUrl.startsWith('data:')
+                ? r.closeFileUrl
+                : `${r.closeFileUrl}?inline=1`;
+              if (lowerC.endsWith('.jpg') || lowerC.endsWith('.jpeg') || lowerC.endsWith('.png')) {
+                closePreview = `<div class="text-xs font-bold text-emerald-700 mb-1.5"><i class="fa-solid fa-circle-check mr-1"></i>Bukti Penyelesaian</div><img src="${escapeHtml(inlineClose)}" alt="Bukti Close-Out" class="w-full max-h-56 object-contain rounded-xl border border-emerald-200">`;
+              } else {
+                closePreview = `<a href="${escapeHtml(r.closeFileUrl)}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold"><i class="fa-solid fa-download"></i>Unduh Bukti Penyelesaian</a>`;
+              }
+            }
+            openDetailModal(r.jenis, `Status: ${r.status}`, rows, '', closePreview);
+          }
+        } catch (err) {
+          showNotification(err.message || 'Kode tiket tidak ditemukan.', 'error');
+        }
+      });
+    }
+
+    // 2. Permit to Work (PTW) Modal
+    const openPtwBtn = document.getElementById('open-ptw-modal-btn');
+    if (openPtwBtn) {
+      openPtwBtn.addEventListener('click', () => {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        document.getElementById('ptw-start').value = `${datePart}T08:00`;
+        document.getElementById('ptw-end').value = `${datePart}T17:00`;
+        openModal('ptw-modal');
+      });
+    }
+    const ptwForm = document.getElementById('ptw-form');
+    if (ptwForm) {
+      ptwForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const checked = Array.from(
+          ptwForm.querySelectorAll('input[name="ptw-check"]:checked')
+        ).map((el) => el.value);
+        try {
+          const res = await window.HSEApi.createPermit({
+            workType: document.getElementById('ptw-work-type').value,
+            applicantName: document.getElementById('ptw-applicant').value.trim(),
+            department: document.getElementById('ptw-dept').value,
+            location: document.getElementById('ptw-location').value.trim(),
+            startDatetime: document.getElementById('ptw-start').value,
+            endDatetime: document.getElementById('ptw-end').value,
+            workDescription: document.getElementById('ptw-desc').value.trim(),
+            checklist: checked,
+          });
+          ptwForm.reset();
+          closeModal('ptw-modal');
+          const code = res.data?.permitCode || '';
+          openDetailModal(
+            'Pengajuan PTW Terkirim!',
+            `Kode: ${code}`,
+            [
+              {
+                label: 'Kode Izin Kerja',
+                text: `${code} — status saat ini Pending menunggu persetujuan Admin HSE.`,
+              },
+              {
+                text: 'Simpan kode ini untuk cek status persetujuan di kolom "Cek Status Laporan / PTW".',
+              },
+            ],
+            `<button type="button" data-action="copy-ticket-code" data-code="${escapeHtml(
+              code
+            )}" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold"><i class="fa-regular fa-copy mr-1"></i>Salin Kode PTW</button>`
+          );
+        } catch (err) {
+          showNotification(err.message || 'Gagal mengajukan PTW.', 'error');
+        }
+      });
+    }
+
+    // 3. Absensi Toolbox Meeting (P5M) + Canvas Tanda Tangan
+    const canvas = document.getElementById('tbm-sig-canvas');
+    let hasSignature = false;
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      ctx.strokeStyle = '#0B192C';
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      let drawing = false;
+
+      const getPos = (evt) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * canvas.width,
+          y: ((clientY - rect.top) / rect.height) * canvas.height,
+        };
+      };
+      const start = (evt) => {
+        evt.preventDefault();
+        drawing = true;
+        hasSignature = true;
+        const p = getPos(evt);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const move = (evt) => {
+        if (!drawing) return;
+        evt.preventDefault();
+        const p = getPos(evt);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const end = () => {
+        drawing = false;
+      };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+
+      document.getElementById('tbm-clear-sig').addEventListener('click', () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        hasSignature = false;
+      });
+    }
+
+    const openTbmBtn = document.getElementById('open-tbm-modal-btn');
+    if (openTbmBtn) {
+      openTbmBtn.addEventListener('click', () => {
+        document.getElementById('tbm-date').valueAsDate = new Date();
+        openModal('tbm-modal');
+      });
+    }
+
+    const tbmForm = document.getElementById('tbm-form');
+    if (tbmForm) {
+      tbmForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!hasSignature) {
+          showNotification('Harap bubuhkan tanda tangan digital terlebih dahulu.', 'error');
+          return;
+        }
+        try {
+          const sigData = canvas ? canvas.toDataURL('image/png') : '';
+          const res = await window.HSEApi.submitTbm({
+            meetingDate: document.getElementById('tbm-date').value,
+            department: document.getElementById('tbm-dept').value,
+            participantName: document.getElementById('tbm-name').value.trim(),
+            location: document.getElementById('tbm-location').value.trim(),
+            topic: document.getElementById('tbm-topic').value.trim(),
+            signatureData: sigData,
+          });
+          tbmForm.reset();
+          if (canvas) {
+            canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+          }
+          hasSignature = false;
+          closeModal('tbm-modal');
+          showNotification(res.message);
+        } catch (err) {
+          showNotification(err.message || 'Gagal menyimpan absensi P5M.', 'error');
+        }
+      });
+    }
+
+    // 4. Auto-fill form dari QR Code (?lokasi=...&risiko=...&mode=tbm|ptw)
+    const params = new URLSearchParams(window.location.search);
+    const qrLokasi = params.get('lokasi');
+    const qrRisiko = params.get('risiko');
+    const qrMode = params.get('mode');
+    if (qrLokasi) {
+      document.getElementById('lokasiArea').value = qrLokasi;
+      document.getElementById('ptw-location').value = qrLokasi;
+      document.getElementById('tbm-location').value = qrLokasi;
+      showNotification(`Lokasi "${qrLokasi}" otomatis terisi dari QR Code!`, 'info');
+      const targetEl = document.getElementById('portal-input');
+      if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth' });
+    }
+    if (qrRisiko && ['Rendah', 'Sedang', 'Tinggi'].includes(qrRisiko)) {
+      document.getElementById('tingkatRisiko').value = qrRisiko;
+    }
+    if (qrMode === 'tbm') {
+      document.getElementById('tbm-date').valueAsDate = new Date();
+      openModal('tbm-modal');
+    } else if (qrMode === 'ptw') {
+      openModal('ptw-modal');
+    }
+
+    // 5. Register Service Worker (PWA) hanya di HTTP/HTTPS root (bukan file://)
+    if (
+      'serviceWorker' in navigator &&
+      window.location.protocol.startsWith('http') &&
+      !window.HSEApi.isStaticPages
+    ) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+  }
+
+  // =========================================================
   // Inisialisasi Aplikasi
   // =========================================================
   async function init() {
@@ -2132,6 +2473,7 @@
 
     bindEvents();
     bindChatEvents();
+    setupEnhancedPublicFeatures();
     await restoreAdminSession();
     await Promise.all([loadKpi(), loadActivities(), loadDocuments(), loadReports()]);
   }

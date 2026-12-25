@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "seed": "node src/db/seed-cli.js"
+    "seed": "node src/db/seed-cli.js",
+    "sync:pages": "node scripts/sync-pages.js"
   },
   "engines": {
     "node": ">=18.0.0"

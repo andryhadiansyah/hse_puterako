@@ -83,6 +83,7 @@ async function initDatabase() {
     ? reportColsInfo[0].values.map((row) => String(row[1]))
     : [];
   const closeOutCols = [
+    ['ticket_code', 'TEXT'],
     ['closed_at', 'TEXT'],
     ['closed_by', 'TEXT'],
     ['close_original_filename', 'TEXT'],
@@ -94,6 +95,24 @@ async function initDatabase() {
       dbInstance.run(`ALTER TABLE reports ADD COLUMN ${colName} ${colType};`);
     }
   }
+
+  // Pastikan semua laporan lama punya nomor tiket unik
+  const missingTickets = dbInstance.exec(
+    "SELECT id, tanggal FROM reports WHERE ticket_code IS NULL OR ticket_code = ''"
+  );
+  if (missingTickets.length) {
+    for (const [id, tanggal] of missingTickets[0].values) {
+      const year = String(tanggal || new Date().getFullYear()).slice(0, 4);
+      const code = `HSE-${year}-${String(id).padStart(4, '0')}`;
+      dbInstance.run('UPDATE reports SET ticket_code = ? WHERE id = ?', [code, id]);
+    }
+  }
+  dbInstance.run(
+    'CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_ticket ON reports(ticket_code);'
+  );
+
+  // Upgrade role lama 'admin' menjadi 'super_admin' agar konsisten dengan multi-role
+  dbInstance.run("UPDATE users SET role = 'super_admin' WHERE role = 'admin';");
 
   saveDatabase();
 

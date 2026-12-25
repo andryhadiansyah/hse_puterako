@@ -55,12 +55,61 @@ window.HSEApi = (() => {
   function defaultSeed() {
     return {
       isStaticPages: true,
-      nextIds: { report: 4, doc: 5, activity: 7, chat: 1 },
+      nextIds: { report: 4, doc: 5, activity: 7, chat: 1, permit: 2, comp: 5, tbm: 1, user: 2 },
       admin: {
         username: 'admin',
         password: 'AdminHSE2026!',
         fullName: 'Administrator HSE (Mode GitHub Pages)',
       },
+      users: [
+        {
+          id: 1,
+          username: 'admin',
+          fullName: 'Administrator HSE (Mode GitHub Pages)',
+          role: 'super_admin',
+        },
+      ],
+      permits: [
+        {
+          id: 1,
+          permitCode: 'PTW-2026-0001',
+          workType: 'Bekerja di Ketinggian',
+          applicantName: 'Budi Santoso',
+          department: 'Engineering & Maintenance',
+          location: 'Atap Gudang Logistik Barat',
+          workDescription: 'Pemasangan lampu penerangan area gudang pada ketinggian 6 meter.',
+          startDatetime: '2026-12-26T08:00',
+          endDatetime: '2026-12-26T16:00',
+          checklist: ['Full Body Harness layak pakai', 'Area bawah dibarikade'],
+          status: 'Pending',
+          reviewedBy: null,
+          reviewedAt: null,
+          reviewNote: '',
+        },
+      ],
+      compliance: [
+        {
+          id: 1,
+          category: 'Sertifikat K3',
+          name: 'Sertifikat K3 Bekerja di Ketinggian (TKBT 2)',
+          codeRef: 'SRT-TKBT-014',
+          ownerOrLocation: 'Budi Santoso (Engineering)',
+          issuedDate: '2024-01-15',
+          expiryDate: '2027-01-15',
+          notes: 'Segera jadwalkan perpanjangan H-30.',
+        },
+        {
+          id: 2,
+          category: 'APAR',
+          name: 'APAR Powder 6 Kg #04',
+          codeRef: 'APAR-GA-004',
+          ownerOrLocation: 'Gardu Panel Listrik Utama',
+          issuedDate: '2025-12-20',
+          expiryDate: '2026-12-20',
+          notes: 'Perlu refill & uji tekanan ulang.',
+        },
+      ],
+      tbm: [],
       kpi: {
         statusLabel: 'Aman',
         safeWorkHours: 1482500,
@@ -276,7 +325,28 @@ window.HSEApi = (() => {
   function loadDb() {
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (!parsed.nextIds) parsed.nextIds = {};
+        if (!parsed.nextIds.permit) parsed.nextIds.permit = 2;
+        if (!parsed.nextIds.comp) parsed.nextIds.comp = 5;
+        if (!parsed.nextIds.tbm) parsed.nextIds.tbm = 1;
+        if (!parsed.nextIds.user) parsed.nextIds.user = 2;
+        if (!Array.isArray(parsed.permits)) parsed.permits = [];
+        if (!Array.isArray(parsed.compliance)) parsed.compliance = [];
+        if (!Array.isArray(parsed.tbm)) parsed.tbm = [];
+        if (!Array.isArray(parsed.users)) {
+          parsed.users = [
+            {
+              id: 1,
+              username: parsed.admin?.username || 'admin',
+              fullName: parsed.admin?.fullName || 'Administrator HSE',
+              role: 'super_admin',
+            },
+          ];
+        }
+        return parsed;
+      }
     } catch (_err) {
       // Abaikan JSON rusak
     }
@@ -518,7 +588,7 @@ window.HSEApi = (() => {
               id: 1,
               username: db.admin.username,
               fullName: db.admin.fullName,
-              role: 'admin',
+              role: 'super_admin',
             },
           },
         };
@@ -534,7 +604,7 @@ window.HSEApi = (() => {
           id: 1,
           username: db.admin.username,
           fullName: db.admin.fullName,
-          role: 'admin',
+          role: 'super_admin',
         },
       };
     },
@@ -550,12 +620,31 @@ window.HSEApi = (() => {
 
     getKpi: async () => {
       const db = loadDb();
+      const today0 = new Date();
+      today0.setHours(0, 0, 0, 0);
+      let expired = 0;
+      let soon = 0;
+      for (const c of db.compliance) {
+        const days = Math.ceil(
+          (new Date(`${c.expiryDate}T00:00:00`).getTime() - today0.getTime()) /
+            (1000 * 60 * 60 * 24)
+        );
+        if (days < 0) expired++;
+        else if (days <= 30) soon++;
+      }
+      const todayStr = new Date().toISOString().slice(0, 10);
       return {
         success: true,
         data: {
           ...db.kpi,
           whatsappHotline: WHATSAPP_HOTLINE,
           alertEmail: ALERT_EMAIL,
+          alerts: {
+            pendingPermits: db.permits.filter((p) => p.status === 'Pending').length,
+            expiredCompliance: expired,
+            expiringSoonCompliance: soon,
+            tbmTodayCount: db.tbm.filter((t) => t.meetingDate === todayStr).length,
+          },
           reportSummary: computeSummary(db.reports),
         },
       };
@@ -670,6 +759,7 @@ window.HSEApi = (() => {
       const dataUrl = file ? await readFileAsDataUrl(file) : null;
       const item = {
         id: db.nextIds.report++,
+        ticketCode: `HSE-${String(formData.get('tanggal') || new Date().getFullYear()).slice(0, 4)}-${String(db.nextIds.report - 1).padStart(4, '0')}`,
         tanggal: String(formData.get('tanggal') || ''),
         pelapor: String(formData.get('pelapor') || ''),
         departemen: String(formData.get('departemen') || ''),
@@ -924,5 +1014,153 @@ window.HSEApi = (() => {
     },
     getChatStreamUrl: () => '',
     getAdminChatStreamUrl: () => '',
+
+    // Track Report by Ticket Code
+    trackReport: async (code) => {
+      const db = loadDb();
+      const target = String(code || '').trim().toUpperCase();
+      const found = db.reports.find(
+        (r) =>
+          String(r.ticketCode || `HSE-2026-${String(r.id).padStart(4, '0')}`).toUpperCase() === target ||
+          `HSE-${r.id}` === target
+      );
+      if (!found) throw new Error(`Laporan dengan kode "${target}" tidak ditemukan.`);
+      return { success: true, data: found };
+    },
+
+    // Permit to Work (PTW)
+    createPermit: async (payload) => {
+      const db = loadDb();
+      const id = db.nextIds.permit++;
+      const p = {
+        id,
+        permitCode: `PTW-${new Date().getFullYear()}-${String(id).padStart(4, '0')}`,
+        ...payload,
+        status: 'Pending',
+        reviewedBy: null,
+        reviewedAt: null,
+        reviewNote: '',
+      };
+      db.permits.unshift(p);
+      saveDb(db);
+      return { success: true, message: `PTW ${p.permitCode} berhasil diajukan.`, data: p };
+    },
+    trackPermit: async (code) => {
+      const db = loadDb();
+      const found = db.permits.find((p) => p.permitCode.toUpperCase() === String(code).trim().toUpperCase());
+      if (!found) throw new Error(`PTW "${code}" tidak ditemukan.`);
+      return { success: true, data: found };
+    },
+    getPermits: async (status = '') => {
+      const db = loadDb();
+      const rows = status && status !== 'all' ? db.permits.filter((p) => p.status === status) : db.permits;
+      return { success: true, data: rows };
+    },
+    reviewPermit: async (id, payload) => {
+      const db = loadDb();
+      const p = db.permits.find((x) => x.id === Number(id));
+      if (!p) throw new Error('Data PTW tidak ditemukan.');
+      p.status = payload.status;
+      p.reviewNote = payload.reviewNote || '';
+      p.reviewedBy = db.admin.fullName;
+      p.reviewedAt = nowStamp();
+      saveDb(db);
+      return { success: true, message: `PTW ${p.permitCode} diubah ke ${p.status}.`, data: p };
+    },
+    deletePermit: async (id) => {
+      const db = loadDb();
+      db.permits = db.permits.filter((x) => x.id !== Number(id));
+      saveDb(db);
+      return { success: true };
+    },
+
+    // Monitoring Sertifikat & APAR
+    getCompliance: async () => {
+      const db = loadDb();
+      const today0 = new Date();
+      today0.setHours(0, 0, 0, 0);
+      const data = db.compliance
+        .map((c) => {
+          const daysLeft = Math.ceil(
+            (new Date(`${c.expiryDate}T00:00:00`).getTime() - today0.getTime()) /
+              (1000 * 60 * 60 * 24)
+          );
+          const expiryStatus = daysLeft < 0 ? 'Expired' : daysLeft <= 30 ? 'Segera Habis' : 'Aman';
+          return { ...c, daysLeft, expiryStatus };
+        })
+        .sort((a, b) => a.expiryDate.localeCompare(b.expiryDate));
+      const expiredCount = data.filter((i) => i.expiryStatus === 'Expired').length;
+      const expiringSoonCount = data.filter((i) => i.expiryStatus === 'Segera Habis').length;
+      return {
+        success: true,
+        summary: { total: data.length, expiredCount, expiringSoonCount, safeCount: data.length - expiredCount - expiringSoonCount },
+        data,
+      };
+    },
+    createCompliance: async (payload) => {
+      const db = loadDb();
+      const item = { id: db.nextIds.comp++, ...payload };
+      db.compliance.push(item);
+      saveDb(db);
+      return { success: true, data: item };
+    },
+    updateCompliance: async (id, payload) => {
+      const db = loadDb();
+      const idx = db.compliance.findIndex((c) => c.id === Number(id));
+      if (idx === -1) throw new Error('Data tidak ditemukan.');
+      db.compliance[idx] = { ...db.compliance[idx], ...payload };
+      saveDb(db);
+      return { success: true, data: db.compliance[idx] };
+    },
+    deleteCompliance: async (id) => {
+      const db = loadDb();
+      db.compliance = db.compliance.filter((c) => c.id !== Number(id));
+      saveDb(db);
+      return { success: true };
+    },
+
+    // Absensi TBM (P5M)
+    submitTbm: async (payload) => {
+      const db = loadDb();
+      const item = { id: db.nextIds.tbm++, ...payload, createdAt: nowStamp() };
+      db.tbm.unshift(item);
+      saveDb(db);
+      return { success: true, message: `Absensi P5M ${payload.participantName} tersimpan!`, data: item };
+    },
+    getTbm: async (date = '') => {
+      const db = loadDb();
+      const rows = date ? db.tbm.filter((t) => t.meetingDate === date) : db.tbm;
+      return { success: true, count: rows.length, data: rows };
+    },
+    deleteTbm: async (id) => {
+      const db = loadDb();
+      db.tbm = db.tbm.filter((t) => t.id !== Number(id));
+      saveDb(db);
+      return { success: true };
+    },
+
+    // Multi-User (Demo Lokal)
+    getUsers: async () => ({ success: true, data: loadDb().users }),
+    createUser: async (payload) => {
+      const db = loadDb();
+      const u = { id: db.nextIds.user++, username: payload.username, fullName: payload.fullName, role: payload.role };
+      db.users.push(u);
+      saveDb(db);
+      return { success: true, data: u };
+    },
+    updateUser: async (id, payload) => {
+      const db = loadDb();
+      const u = db.users.find((x) => x.id === Number(id));
+      if (!u) throw new Error('Akun tidak ditemukan.');
+      Object.assign(u, payload);
+      saveDb(db);
+      return { success: true, data: u };
+    },
+    deleteUser: async (id) => {
+      const db = loadDb();
+      db.users = db.users.filter((x) => x.id !== Number(id));
+      saveDb(db);
+      return { success: true };
+    },
   };
 })();

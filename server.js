@@ -6,7 +6,7 @@ const helmet = require('helmet');
 const { env } = require('./src/config/env');
 const { initDatabase } = require('./src/db/database');
 const { seedDatabase } = require('./src/db/seed');
-const { requireAdmin } = require('./src/middleware/auth');
+const { requireSuperAdmin } = require('./src/middleware/auth');
 const { notFoundHandler, errorHandler } = require('./src/middleware/errorHandler');
 
 const authRoutes = require('./src/routes/auth.routes');
@@ -15,6 +15,9 @@ const reportsRoutes = require('./src/routes/reports.routes');
 const documentsRoutes = require('./src/routes/documents.routes');
 const activitiesRoutes = require('./src/routes/activities.routes');
 const chatRoutes = require('./src/routes/chat.routes');
+const permitsRoutes = require('./src/routes/permits.routes');
+const complianceRoutes = require('./src/routes/compliance.routes');
+const tbmRoutes = require('./src/routes/tbm.routes');
 
 function createApp() {
   const app = express();
@@ -38,7 +41,7 @@ function createApp() {
             'https://cdnjs.cloudflare.com',
             'data:',
           ],
-          imgSrc: ["'self'", 'data:', 'blob:'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https://api.qrserver.com'],
           frameSrc: ["'self'"],
           connectSrc: ["'self'"],
         },
@@ -75,9 +78,12 @@ function createApp() {
   app.use('/api/documents', documentsRoutes);
   app.use('/api/activities', activitiesRoutes);
   app.use('/api/chat', chatRoutes);
+  app.use('/api/permits', permitsRoutes);
+  app.use('/api/compliance', complianceRoutes);
+  app.use('/api/tbm', tbmRoutes);
 
-  // Backup database SQLite (khusus Admin HSE)
-  app.get('/api/admin/backup', requireAdmin, (_req, res) => {
+  // Backup database SQLite (khusus Super Admin)
+  app.get('/api/admin/backup', requireSuperAdmin, (_req, res) => {
     if (!fs.existsSync(env.dbPath)) {
       return res.status(404).json({
         success: false,
