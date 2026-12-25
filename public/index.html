@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSE PUTERAKO | Portal Sistem Manajemen Keselamatan & Kesehatan Kerja</title>
+    <link rel="icon" type="image/jpeg" href="/assets/logo-puterako.jpg">
+
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#060d1a',
+                            900: '#0B192C',
+                            800: '#132743',
+                            700: '#1E3A5F',
+                        },
+                        emerald: {
+                            650: '#047857',
+                        },
+                        gold: {
+                            500: '#C5A059',
+                            600: '#B08A42',
+                            100: '#F9F3E6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased selection:bg-emerald-600 selection:text-white">
+
+    <!-- Top Bar Informasi Regulasi & Hotline Darurat -->
+    <div class="bg-navy-950 text-slate-300 text-xs py-2 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2">
+            <div class="flex items-center gap-4">
+                <span class="flex items-center gap-1.5 text-emerald-400 font-medium">
+                    <i class="fa-solid fa-shield-halved"></i> Terakreditasi SMK3 PP No. 50 Tahun 2012
+                </span>
+                <span class="hidden md:inline text-slate-600">|</span>
+                <span class="hidden md:inline text-slate-400">Komitmen Budaya Kerja Zero Accident</span>
+            </div>
+            <div class="flex items-center gap-4">
+                <span class="text-gold-500 font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-phone-volume animate-pulse"></i> Hotline Darurat K3: (031) 3761298 / 0895-3267-68577
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header & Navigasi Elegan -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20 gap-3">
+                <!-- Logo Perusahaan -->
+                <a href="#" class="flex items-center gap-3 group min-w-0">
+                    <div class="h-11 px-2 shrink-0 rounded-xl bg-white flex items-center justify-center shadow-sm border border-slate-200 group-hover:scale-105 transition-transform overflow-hidden">
+                        <img id="brand-logo" src="/assets/logo-puterako.jpg" alt="Logo PT PUTERAKO INTI BUANA" class="h-9 w-auto max-w-[110px] object-contain">
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-display font-extrabold text-base sm:text-lg tracking-tight text-navy-900 truncate">HSE PUTERAKO INTI BUANA</span>
+                            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md shrink-0">K3 Official</span>
+                        </div>
+                        <p class="text-[11px] font-medium text-slate-500 tracking-wide truncate">Health, Safety &amp; Environment Division</p>
+                    </div>
+                </a>
+
+                <!-- Jam Digital HSE -->
+                <div class="hse-clock hidden xl:flex shrink-0">
+                    <i class="fa-regular fa-clock text-gold-500 text-lg"></i>
+                    <div>
+                        <div id="hseClock" class="hse-clock-time">00:00:00</div>
+                        <div id="hseDate" class="hse-clock-date">Memuat tanggal...</div>
+                    </div>
+                </div>
+
+                <!-- Menu Navigasi Desktop -->
+                <nav class="hidden lg:flex items-center gap-5 shrink-0">
+                    <a href="#tentang" class="text-sm font-semibold text-slate-600 hover:text-navy-900 transition-colors">Tentang</a>
+                    <a href="#kegiatan" class="text-sm font-semibold text-slate-600 hover:text-navy-900 transition-colors">Kegiatan</a>
+                    <a href="#smk3" class="text-sm font-semibold text-slate-600 hover:text-navy-900 transition-colors">SMK3</a>
+                    <a href="#portal-input" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm transition-all border border-navy-700">
+                        <i class="fa-solid fa-file-arrow-up text-emerald-400"></i>
+                        Portal Input
+                    </a>
+                    <a id="admin-auth-btn" href="/admin" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl border border-slate-300 hover:border-navy-900 text-slate-700 hover:text-navy-900 text-xs font-bold transition-all">
+                        <i class="fa-solid fa-user-lock"></i>
+                        <span>Admin HSE</span>
+                    </a>
+                </nav>
+
+                <!-- Tombol Hamburger Mobile -->
+                <button id="mobile-menu-btn" type="button" class="lg:hidden p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bar Status Admin Aktif -->
+        <div id="admin-banner" class="hidden bg-emerald-900 text-emerald-50 text-xs py-1.5 border-t border-emerald-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-2">
+                <span>
+                    <i class="fa-solid fa-shield-check text-emerald-300 mr-1.5"></i>
+                    Mode Admin HSE aktif: <strong id="admin-display-name">Administrator HSE</strong>
+                </span>
+                <div class="flex flex-wrap items-center gap-3">
+                    <button id="admin-backup-btn" type="button" class="hover:underline font-semibold">
+                        <i class="fa-solid fa-database mr-1"></i> Backup DB
+                    </button>
+                    <button id="open-change-password-btn" type="button" class="hover:underline font-semibold">
+                        <i class="fa-solid fa-key mr-1"></i> Ganti Password
+                    </button>
+                    <button id="admin-logout-btn" type="button" class="px-2.5 py-0.5 rounded bg-emerald-800 hover:bg-rose-700 font-semibold transition-colors">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Keluar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Navigasi Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-5 space-y-2 shadow-lg">
+            <a href="#tentang" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50">Tentang Perusahaan</a>
+            <a href="#kegiatan" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50">Kegiatan HSE</a>
+            <a href="#smk3" class="mobile-nav-link block px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50">Sistem Manajemen K3 (SMK3)</a>
+            <a href="#portal-input" class="mobile-nav-link block px-4 py-3 rounded-xl text-sm font-semibold bg-navy-900 text-white text-center mt-2">
+                <i class="fa-solid fa-file-arrow-up mr-1.5 text-emerald-400"></i> Portal Input &amp; Upload Data
+            </a>
+            <a id="mobile-admin-btn" href="/admin" class="block w-full text-center px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold">
+                <i class="fa-solid fa-user-lock mr-1.5"></i> Dashboard Admin HSE
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative bg-navy-900 text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-15 pointer-events-none">
+            <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-emerald-500 blur-3xl"></div>
+            <div class="absolute bottom-0 left-10 w-80 h-80 rounded-full bg-gold-500 blur-3xl"></div>
+        </div>
+
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-7 space-y-6">
+                    <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-navy-800/90 border border-gold-500/40 text-gold-500 text-xs font-semibold tracking-wide uppercase">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        Kepatuhan Regulasi PP No. 50 Tahun 2012 &amp; ISO 45001
+                    </div>
+
+                    <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
+                        Portal Sistem Manajemen Keselamatan &amp; Kesehatan Kerja (HSE) <span class="text-gold-500">PT PUTERAKO INTI BUANA</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                        Wujud komitmen manajemen dan seluruh insan PT PUTERAKO INTI BUANA dalam menciptakan lingkungan kerja yang aman, sehat, efisien, dan produktif menuju budaya kerja <strong class="text-white font-semibold">Zero Accident</strong>.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                        <a href="#portal-input" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-950/50 transition-all">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            Input Laporan &amp; Upload Dokumen
+                        </a>
+                        <a href="#smk3" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl bg-navy-800 hover:bg-navy-700 text-white font-semibold text-sm border border-slate-600 transition-all">
+                            <i class="fa-solid fa-book-bookmark text-gold-500"></i>
+                            Pedoman &amp; Dokumen SMK3
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Kartu Statistik KPI K3 Real-Time -->
+                <div class="lg:col-span-5">
+                    <div class="bg-navy-800/80 backdrop-blur-md border border-slate-700/80 rounded-2xl p-6 sm:p-8 shadow-2xl">
+                        <div class="flex items-start justify-between border-b border-slate-700 pb-4 mb-6 gap-2">
+                            <div>
+                                <h2 class="font-display font-bold text-lg text-white">Indikator Kinerja K3</h2>
+                                <p id="kpi-updated-at" class="text-xs text-slate-400">Memuat data operasional terkini...</p>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <span id="kpi-status-badge" class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                                    Status: Aman
+                                </span>
+                                <button id="edit-kpi-btn" type="button" class="admin-only items-center gap-1 text-[11px] font-semibold text-gold-500 hover:text-white transition-colors">
+                                    <i class="fa-solid fa-pen"></i> Edit KPI
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-navy-900/90 p-4 rounded-xl border border-slate-700/70">
+                                <div class="text-emerald-400 text-xl mb-1"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                                <div id="kpi-safe-hours" class="font-display font-extrabold text-2xl sm:text-3xl text-white">1.482.500</div>
+                                <div class="text-xs text-slate-400 mt-1">Jam Kerja Aman Tanpa Kecelakaan</div>
+                            </div>
+                            <div class="bg-navy-900/90 p-4 rounded-xl border border-slate-700/70">
+                                <div class="text-gold-500 text-xl mb-1"><i class="fa-solid fa-award"></i></div>
+                                <div id="kpi-lti-cases" class="font-display font-extrabold text-2xl sm:text-3xl text-white">0 Kasus</div>
+                                <div class="text-xs text-slate-400 mt-1">Lost Time Injury (LTI) Tahun Berjalan</div>
+                            </div>
+                            <div class="bg-navy-900/90 p-4 rounded-xl border border-slate-700/70">
+                                <div class="text-sky-400 text-xl mb-1"><i class="fa-solid fa-user-shield"></i></div>
+                                <div id="kpi-apd" class="font-display font-extrabold text-2xl sm:text-3xl text-white">99.4%</div>
+                                <div class="text-xs text-slate-400 mt-1">Tingkat Kepatuhan Penggunaan APD</div>
+                            </div>
+                            <div class="bg-navy-900/90 p-4 rounded-xl border border-slate-700/70">
+                                <div class="text-emerald-400 text-xl mb-1"><i class="fa-solid fa-clipboard-check"></i></div>
+                                <div id="kpi-audit" class="font-display font-extrabold text-2xl sm:text-3xl text-white">94.8%</div>
+                                <div class="text-xs text-slate-400 mt-1">Skor Audit Internal SMK3</div>
+                            </div>
+                        </div>
+
+                        <!-- Ringkasan status laporan otomatis dari database -->
+                        <div class="mt-5 pt-4 border-t border-slate-700/80 grid grid-cols-3 gap-2 text-center text-xs">
+                            <div class="bg-navy-900/70 rounded-lg py-2">
+                                <div id="summary-open" class="font-bold text-amber-300 text-sm">0</div>
+                                <div class="text-slate-400 text-[10px]">Open</div>
+                            </div>
+                            <div class="bg-navy-900/70 rounded-lg py-2">
+                                <div id="summary-progress" class="font-bold text-sky-300 text-sm">0</div>
+                                <div class="text-slate-400 text-[10px]">In Progress</div>
+                            </div>
+                            <div class="bg-navy-900/70 rounded-lg py-2">
+                                <div id="summary-closed" class="font-bold text-emerald-300 text-sm">0</div>
+                                <div class="text-slate-400 text-[10px]">Closed</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bagian 1: Tentang Perusahaan -->
+    <section id="tentang" class="py-20 bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center mb-14">
+                <span class="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Profil Korporat &amp; Kebijakan K3</span>
+                <h2 class="font-display text-3xl font-extrabold text-navy-900 mt-3">Tentang Departemen HSE PT PUTERAKO INTI BUANA</h2>
+                <p class="text-slate-600 mt-3 text-base leading-relaxed">
+                    PT PUTERAKO INTI BUANA menempatkan keselamatan, kesehatan kerja, dan perlindungan lingkungan hidup sebagai nilai utama dalam setiap lini operasional perusahaan.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-10 items-start">
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8">
+                        <h3 class="font-display font-bold text-xl text-navy-900 mb-3 flex items-center gap-2.5">
+                            <i class="fa-solid fa-building-shield text-navy-700"></i> Komitmen Manajemen
+                        </h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            Departemen Health, Safety, and Environment (HSE) PT PUTERAKO INTI BUANA bertanggung jawab merancang, mengimplementasikan, dan mengawasi standar keselamatan kerja di seluruh area proyek maupun kantor pusat.
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed">
+                            Kami meyakini bahwa setiap kecelakaan kerja dan penyakit akibat kerja dapat dicegah melalui identifikasi bahaya yang proaktif, pengendalian risiko yang tepat, serta partisipasi aktif seluruh pekerja dan mitra kerja.
+                        </p>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-5">
+                        <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-md">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/20 text-gold-500 flex items-center justify-center mb-4">
+                                <i class="fa-solid fa-eye"></i>
+                            </div>
+                            <h4 class="font-display font-bold text-lg mb-2">Visi HSE</h4>
+                            <p class="text-xs text-slate-300 leading-relaxed">
+                                Menjadi perusahaan terdepan dengan budaya K3 kelas dunia yang mencapai Zero Accident dan kelestarian lingkungan berkelanjutan.
+                            </p>
+                        </div>
+                        <div class="bg-emerald-900 text-white rounded-2xl p-6 shadow-md">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-400/20 text-emerald-300 flex items-center justify-center mb-4">
+                                <i class="fa-solid fa-bullseye"></i>
+                            </div>
+                            <h4 class="font-display font-bold text-lg mb-2">Misi HSE</h4>
+                            <p class="text-xs text-emerald-100 leading-relaxed">
+                                Mematuhi seluruh regulasi K3 nasional, meningkatkan kompetensi SDM, serta melakukan evaluasi risiko kerja secara berkesinambungan.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Piagam Kebijakan K3 -->
+                <div class="lg:col-span-6">
+                    <div class="bg-white border-2 border-navy-900/10 rounded-2xl p-6 sm:p-8 shadow-lg relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-24 h-24 bg-gold-100 rounded-bl-full -z-0"></div>
+                        <div class="relative z-10">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-5">
+                                <div>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-gold-600">Dokumen Resmi Korporat</span>
+                                    <h3 class="font-display font-bold text-xl text-navy-900">Kebijakan K3 PT PUTERAKO INTI BUANA</h3>
+                                </div>
+                                <i class="fa-solid fa-stamp text-3xl text-navy-900/20"></i>
+                            </div>
+
+                            <ul class="space-y-3.5 text-sm text-slate-700">
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span>Mematuhi semua peraturan perundang-undangan K3 dan Lingkungan yang berlaku: UU No.1 Tahun 1970, PP No.50 Tahun 2012 tentang SMK3, Permenaker No.8/2010 tentang APD, Permenaker No.9/2016 tentang K3 Bekerja di Ketinggian, dan Permenaker No.12/2015 tentang K3 Listrik.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span>Mencegah kecelakaan kerja fatal, jatuh dari ketinggian, sengatan listrik, serta penyakit akibat kerja dan pencemaran lingkungan.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span>Memastikan seluruh pekerja, kontraktor, dan tamu yang masuk area kerja telah mendapatkan pelatihan, instruksi kerja yang aman, dan APD yang sesuai standar.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span>Mendorong partisipasi aktif seluruh pekerja melalui P2K3, pelaporan Near-Miss, Unsafe Act/Unsafe Condition, dan memberikan hak <em>Stop Work Authority</em> kepada siapa pun yang menemukan kondisi tidak aman.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span>Melakukan identifikasi bahaya, penilaian risiko (HIRADC), pengendalian risiko, inspeksi rutin, audit internal SMK3, dan tinjauan manajemen secara berkala untuk perbaikan berkelanjutan.</span>
+                                </li>
+                                <li class="flex items-start gap-3">
+                                    <i class="fa-solid fa-circle-check text-emerald-600 mt-1"></i>
+                                    <span>Sasaran K3L: ZERO Fatality &amp; ZERO Lost Time Injury (LTI), 100% Permit To Work untuk pekerjaan ketinggian dan listrik, serta 100% pekerja ketinggian dan listrik bersertifikat kompetensi.</span>
+                                </li>
+                            </ul>
+
+                            <div class="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                                <span>Disahkan oleh: <strong>Direksi PT PUTERAKO INTI BUANA</strong></span>
+                                <span class="font-semibold text-navy-900">Revisi: 04 / 2026</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bagian 2: Kegiatan HSE (Dinamis dari Database) -->
+    <section id="kegiatan" class="py-20 bg-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Program Kerja &amp; Aktivitas Lapangan</span>
+                    <h2 class="font-display text-3xl font-extrabold text-navy-900 mt-3">Kegiatan Rutin HSE PUTERAKO</h2>
+                    <p class="text-slate-600 mt-2 max-w-2xl text-sm sm:text-base">
+                        Implementasi program preventif dan promotif untuk memastikan kesiapsiagaan dan kesadaran K3 seluruh personel di lapangan.
+                    </p>
+                </div>
+
+                <div class="flex flex-col items-start md:items-end gap-3">
+                    <button id="add-activity-btn" type="button" class="admin-only items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition-all">
+                        <i class="fa-solid fa-plus"></i> Tambah Kegiatan
+                    </button>
+                    <div class="flex flex-wrap gap-2" id="activity-filters">
+                        <button type="button" data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs font-semibold bg-navy-900 text-white shadow-sm transition-all">Semua Kegiatan</button>
+                        <button type="button" data-filter="harian" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition-all">Rutin Harian</button>
+                        <button type="button" data-filter="inspeksi" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition-all">Inspeksi &amp; Audit</button>
+                        <button type="button" data-filter="pelatihan" class="filter-btn px-4 py-2 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition-all">Pelatihan &amp; Simulasi</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6" id="activity-grid">
+                <div class="col-span-full py-10 text-center text-slate-400 text-sm">Memuat daftar kegiatan HSE...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bagian 3: Sistem Manajemen K3 (SMK3) -->
+    <section id="smk3" class="py-20 bg-navy-900 text-white border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center mb-14">
+                <span class="text-xs font-bold uppercase tracking-widest text-gold-500 bg-navy-800 px-3.5 py-1.5 rounded-full border border-gold-500/30">Standar Nasional K3</span>
+                <h2 class="font-display text-3xl font-extrabold text-white mt-3">Sistem Manajemen Keselamatan &amp; Kesehatan Kerja (SMK3)</h2>
+                <p class="text-slate-300 mt-3 text-sm sm:text-base leading-relaxed">
+                    Penerapan SMK3 di PT PUTERAKO INTI BUANA mengacu penuh pada <strong>PP No. 50 Tahun 2012</strong> melalui 5 prinsip dasar siklus peningkatan berkelanjutan.
+                </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-14">
+                <div class="bg-navy-800/90 border border-slate-700 rounded-2xl p-5 hover:border-gold-500/60 transition-all">
+                    <div class="w-9 h-9 rounded-lg bg-gold-500 text-navy-950 font-display font-extrabold flex items-center justify-center mb-4">01</div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Penetapan Kebijakan K3</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Penyusunan kebijakan tertulis, pembentukan organisasi P2K3, dan penyediaan anggaran K3.</p>
+                </div>
+                <div class="bg-navy-800/90 border border-slate-700 rounded-2xl p-5 hover:border-gold-500/60 transition-all">
+                    <div class="w-9 h-9 rounded-lg bg-gold-500 text-navy-950 font-display font-extrabold flex items-center justify-center mb-4">02</div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Perencanaan K3</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Identifikasi Bahaya, Penilaian &amp; Pengendalian Risiko (HIRADC), serta pemenuhan regulasi.</p>
+                </div>
+                <div class="bg-navy-800/90 border border-slate-700 rounded-2xl p-5 hover:border-gold-500/60 transition-all">
+                    <div class="w-9 h-9 rounded-lg bg-gold-500 text-navy-950 font-display font-extrabold flex items-center justify-center mb-4">03</div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Pelaksanaan Rencana K3</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Penyediaan SDM kompeten, pelatihan K3, izin kerja (Permit to Work), dan kesiagaan darurat.</p>
+                </div>
+                <div class="bg-navy-800/90 border border-slate-700 rounded-2xl p-5 hover:border-gold-500/60 transition-all">
+                    <div class="w-9 h-9 rounded-lg bg-gold-500 text-navy-950 font-display font-extrabold flex items-center justify-center mb-4">04</div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Pemantauan &amp; Evaluasi</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Inspeksi rutin, pengujian lingkungan kerja, investigasi insiden, dan audit internal SMK3.</p>
+                </div>
+                <div class="bg-navy-800/90 border border-slate-700 rounded-2xl p-5 hover:border-gold-500/60 transition-all">
+                    <div class="w-9 h-9 rounded-lg bg-gold-500 text-navy-950 font-display font-extrabold flex items-center justify-center mb-4">05</div>
+                    <h3 class="font-display font-bold text-base text-white mb-2">Peninjauan &amp; Peningkatan</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Tinjauan manajemen berkala untuk perbaikan sistem manajemen K3 secara menyeluruh.</p>
+                </div>
+            </div>
+
+            <!-- Direktori Dokumen Induk & SOP SMK3 (Dinamis) -->
+            <div class="bg-navy-800 border border-slate-700 rounded-2xl p-6 sm:p-8">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-700 pb-5 mb-6">
+                    <div>
+                        <h3 class="font-display font-bold text-xl text-white">Direktori Dokumen Induk &amp; SOP SMK3</h3>
+                        <p class="text-xs text-slate-400 mt-1">Dokumen referensi standar operasional prosedur K3 PT PUTERAKO INTI BUANA</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-semibold">
+                            <i class="fa-solid fa-certificate"></i> Kategori Tingkat Lanjutan (166 Kriteria)
+                        </span>
+                        <button id="add-smk3-doc-btn" type="button" class="admin-only items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-600 text-navy-950 text-xs font-bold transition-colors">
+                            <i class="fa-solid fa-upload"></i> Upload SOP Baru
+                        </button>
+                    </div>
+                </div>
+
+                <div id="smk3-docs-grid" class="grid md:grid-cols-2 gap-4">
+                    <div class="col-span-full py-6 text-center text-slate-400 text-xs">Memuat dokumen SMK3...</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bagian 4: Portal Input Data & Upload Dokumen HSE -->
+    <section id="portal-input" class="py-20 bg-slate-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="max-w-3xl mx-auto text-center mb-14">
+                <span class="text-xs font-bold uppercase tracking-widest text-navy-900 bg-gold-100 px-3.5 py-1.5 rounded-full border border-gold-500/30">Sistem Pelaporan Digital</span>
+                <h2 class="font-display text-3xl font-extrabold text-navy-900 mt-3">Portal Input Data &amp; Upload Dokumen HSE</h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                    Silakan lengkapi formulir di bawah ini untuk melaporkan temuan inspeksi K3, bahaya kerja (Hazard Report), absensi Toolbox Meeting, atau mengunggah dokumen audit SMK3.
+                </p>
+            </div>
+
+            <!-- Alert Banner Otomatis Risiko Tinggi Aktif -->
+            <div id="high-risk-alert" class="hidden mb-6 rounded-2xl bg-rose-50 border border-rose-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-sm text-rose-900">Peringatan Temuan Risiko Tinggi Aktif</h3>
+                        <p id="high-risk-alert-text" class="text-xs text-rose-700 mt-0.5">Terdapat temuan berisiko tinggi yang belum berstatus Closed.</p>
+                    </div>
+                </div>
+                <button id="filter-high-risk-btn" type="button" class="shrink-0 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors">
+                    <i class="fa-solid fa-filter mr-1"></i> Lihat Temuan
+                </button>
+            </div>
+
+            <!-- Panel Analitik Ringkas K3 (Chart Tanpa Library Tambahan) -->
+            <div class="mb-8 grid md:grid-cols-3 gap-6">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-display font-bold text-sm text-navy-900">Distribusi Tingkat Risiko</h3>
+                            <p class="text-[11px] text-slate-500">Rekap seluruh laporan masuk</p>
+                        </div>
+                        <i class="fa-solid fa-chart-simple text-emerald-600"></i>
+                    </div>
+                    <div id="chart-risk-container" class="space-y-3 text-xs">
+                        <div class="text-slate-400">Memuat grafik risiko...</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-display font-bold text-sm text-navy-900">Laporan per Departemen</h3>
+                            <p class="text-[11px] text-slate-500">Aktivitas pelaporan K3 lintas divisi</p>
+                        </div>
+                        <i class="fa-solid fa-building-user text-navy-700"></i>
+                    </div>
+                    <div id="chart-dept-container" class="space-y-3 text-xs">
+                        <div class="text-slate-400">Memuat grafik departemen...</div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-display font-bold text-sm text-navy-900">Tren Laporan Bulanan</h3>
+                            <p class="text-[11px] text-slate-500">6 bulan terakhir (klik untuk filter)</p>
+                        </div>
+                        <i class="fa-solid fa-chart-column text-gold-600"></i>
+                    </div>
+                    <div id="chart-month-container" class="space-y-2.5 text-xs">
+                        <div class="text-slate-400">Memuat tren bulanan...</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-8 items-start">
+                <!-- Form Input Data & Upload -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
+                    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                        <div class="w-10 h-10 rounded-xl bg-navy-900 text-gold-500 flex items-center justify-center">
+                            <i class="fa-solid fa-pen-to-square"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-navy-900">Formulir Pelaporan K3</h3>
+                            <p class="text-xs text-slate-500">Semua kolom bertanda (*) wajib diisi &amp; tersimpan permanen</p>
+                        </div>
+                    </div>
+
+                    <form id="hse-form" class="space-y-4">
+                        <div>
+                            <label for="jenisLaporan" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Jenis Laporan / Dokumen *</label>
+                            <select id="jenisLaporan" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-navy-900 focus:bg-white transition-all">
+                                <option value="Laporan Inspeksi K3">Laporan Inspeksi K3 Rutin</option>
+                                <option value="Laporan Hazard (Unsafe Act/Condition)">Laporan Hazard (Unsafe Act / Condition)</option>
+                                <option value="Daftar Hadir Toolbox Meeting">Daftar Hadir &amp; Dokumentasi Toolbox Meeting</option>
+                                <option value="Dokumen Audit / Checklist SMK3">Pengajuan Dokumen Audit / Checklist SMK3</option>
+                                <option value="Izin Kerja Berbahaya (PTW)">Pengajuan Izin Kerja Berbahaya (PTW)</option>
+                            </select>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="namaPelapor" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Nama Pelapor *</label>
+                                <input type="text" id="namaPelapor" required placeholder="Contoh: Budi Santoso" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                            </div>
+                            <div>
+                                <label for="departemen" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Departemen / Divisi *</label>
+                                <select id="departemen" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900 focus:bg-white">
+                                    <option value="Operasional & Produksi">Operasional &amp; Produksi</option>
+                                    <option value="Engineering & Maintenance">Engineering &amp; Maintenance</option>
+                                    <option value="HSE & K3">HSE &amp; K3</option>
+                                    <option value="Logistik & Gudang">Logistik &amp; Gudang</option>
+                                    <option value="HRGA & Umum">HRGA &amp; Umum</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="tanggalKegiatan" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Tanggal Kegiatan *</label>
+                                <input type="date" id="tanggalKegiatan" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                            </div>
+                            <div>
+                                <label for="tingkatRisiko" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Tingkat Risiko *</label>
+                                <select id="tingkatRisiko" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900 focus:bg-white">
+                                    <option value="Rendah">Rendah (Low Risk)</option>
+                                    <option value="Sedang">Sedang (Medium Risk)</option>
+                                    <option value="Tinggi">Tinggi (High Risk)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="lokasiArea" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Lokasi Area Kerja *</label>
+                            <input type="text" id="lokasiArea" required placeholder="Contoh: Workshop B / Area Gudang Utama" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                        </div>
+
+                        <div>
+                            <label for="deskripsi" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Deskripsi Kegiatan / Temuan K3 *</label>
+                            <textarea id="deskripsi" rows="3" required placeholder="Tuliskan detail temuan lapangan, tindakan perbaikan, atau ringkasan dokumen..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900"></textarea>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Unggah Dokumen / Foto Bukti *</label>
+                            <div id="drop-zone" class="border-2 border-dashed border-slate-300 hover:border-emerald-600 rounded-xl p-5 text-center cursor-pointer bg-slate-50 hover:bg-emerald-50/40 transition-all">
+                                <input type="file" id="fileUpload" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" class="hidden">
+                                <div class="w-11 h-11 rounded-full bg-navy-900/10 text-navy-900 mx-auto flex items-center justify-center mb-2">
+                                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i>
+                                </div>
+                                <p class="text-xs font-semibold text-slate-700">Klik untuk memilih file atau seret ke sini</p>
+                                <p class="text-[11px] text-slate-500 mt-1">Format: PDF, DOCX, XLSX, JPG, PNG (Maks. 10 MB)</p>
+                                <div id="file-preview" class="hidden mt-3 px-3 py-2 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-semibold items-center justify-between">
+                                    <span id="file-name" class="truncate max-w-[220px]"></span>
+                                    <button type="button" id="remove-file-btn" class="text-rose-600 hover:text-rose-800 ml-2"><i class="fa-solid fa-xmark"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="submit-report-btn" type="submit" class="w-full py-3.5 px-6 rounded-xl bg-navy-900 hover:bg-navy-800 disabled:opacity-60 text-white font-semibold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane text-emerald-400"></i>
+                            <span>Kirim Data &amp; Simpan Dokumen</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Tabel Riwayat Data Masuk & Dokumen Terunggah -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+                    <div class="p-6 sm:p-8 border-b border-slate-200 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-display font-bold text-xl text-navy-900">Arsip Laporan &amp; Dokumen Terunggah</h3>
+                                <p class="text-xs text-slate-500 mt-1">Rekapitulasi data real-time dari server HSE PT PUTERAKO INTI BUANA</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="total-records-badge" class="px-3 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-semibold">
+                                    Total: 0 Dokumen
+                                </span>
+                                <button id="print-recap-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-navy-900 text-white text-xs font-semibold transition-colors">
+                                    <i class="fa-solid fa-print"></i> Cetak / PDF
+                                </button>
+                                <a id="export-csv-btn" href="/api/reports/export/csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition-colors">
+                                    <i class="fa-solid fa-file-csv"></i> Export CSV
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Search & Filter Bar -->
+                        <div class="grid sm:grid-cols-12 gap-2.5">
+                            <div class="sm:col-span-6 relative">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                <input id="filter-search" type="text" placeholder="Cari pelapor, lokasi, jenis, file..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-navy-900">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <input id="filter-month" type="month" title="Filter per bulan" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-navy-900">
+                            </div>
+                            <div class="sm:col-span-3">
+                                <button id="reset-filters-btn" type="button" class="w-full px-3 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition-colors">
+                                    <i class="fa-solid fa-rotate-left mr-1"></i> Reset Filter
+                                </button>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <select id="filter-departemen" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-navy-900">
+                                    <option value="all">Semua Departemen</option>
+                                    <option value="Operasional & Produksi">Operasional &amp; Produksi</option>
+                                    <option value="Engineering & Maintenance">Engineering &amp; Maintenance</option>
+                                    <option value="HSE & K3">HSE &amp; K3</option>
+                                    <option value="Logistik & Gudang">Logistik &amp; Gudang</option>
+                                    <option value="HRGA & Umum">HRGA &amp; Umum</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <select id="filter-risiko" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-navy-900">
+                                    <option value="all">Semua Risiko</option>
+                                    <option value="Tinggi">Risiko Tinggi</option>
+                                    <option value="Sedang">Risiko Sedang</option>
+                                    <option value="Rendah">Risiko Rendah</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <select id="filter-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs focus:outline-none focus:ring-2 focus:ring-navy-900">
+                                    <option value="all">Semua Status</option>
+                                    <option value="Open">Open</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Closed">Closed</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                    <th class="py-3.5 px-4">Tanggal &amp; Pelapor</th>
+                                    <th class="py-3.5 px-4">Laporan &amp; Lokasi</th>
+                                    <th class="py-3.5 px-4">Risiko / Status</th>
+                                    <th class="py-3.5 px-4">Lampiran</th>
+                                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="records-table-body" class="divide-y divide-slate-100 text-sm">
+                                <tr>
+                                    <td colspan="5" class="py-8 text-center text-slate-400 text-xs">Memuat arsip laporan...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Korporat -->
+    <footer class="bg-navy-950 text-slate-400 pt-16 pb-10 border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-3 gap-10 pb-12 border-b border-slate-800/80">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="h-10 px-2 rounded-xl bg-white flex items-center justify-center border border-slate-200/80 overflow-hidden shrink-0">
+                            <img src="/assets/logo-puterako.jpg" alt="Logo PT PUTERAKO INTI BUANA" class="h-8 w-auto max-w-[100px] object-contain">
+                        </div>
+                        <span class="font-display font-extrabold text-lg text-white">HSE PT PUTERAKO</span>
+                    </div>
+                    <p class="text-xs leading-relaxed text-slate-400">
+                        Sistem Informasi Manajemen Keselamatan, Kesehatan Kerja, dan Lindungan Lingkungan PT PUTERAKO INTI BUANA. Mengutamakan keselamatan jiwa dan integritas operasional di setiap langkah.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white mb-4">Navigasi Cepat</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li><a href="#tentang" class="hover:text-emerald-400 transition-colors">Profil &amp; Kebijakan K3</a></li>
+                        <li><a href="#kegiatan" class="hover:text-emerald-400 transition-colors">Program Kegiatan HSE</a></li>
+                        <li><a href="#smk3" class="hover:text-emerald-400 transition-colors">Standar SMK3 PP No. 50/2012</a></li>
+                        <li><a href="#portal-input" class="hover:text-emerald-400 transition-colors">Portal Input Laporan &amp; Upload</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white mb-4">Kontak &amp; Pusat Kendali K3</h4>
+                    <ul class="space-y-2.5 text-xs">
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-location-dot text-gold-500 mt-0.5"></i>
+                            <span>Kantor Pusat PT PUTERAKO INTI BUANA</span>
+                        </li>
+                        <li class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-envelope text-gold-500"></i>
+                            <span>hse.department@puterako.co.id</span>
+                        </li>
+                        <li class="flex items-center gap-2.5 text-emerald-400 font-semibold">
+                            <i class="fa-solid fa-phone-volume"></i>
+                            <span>Emergency Call 24 Jam: (031) 3761298</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+                <p>&copy; 2026 Departemen HSE - PT PUTERAKO INTI BUANA. Hak Cipta Dilindungi Undang-Undang.</p>
+                <p>Safety First • Zero Accident • Sustainable Environment</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Detail Informasi / Laporan -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <span id="modal-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Kategori</span>
+                <button type="button" data-close-modal="detail-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <h3 id="modal-title" class="font-display font-bold text-xl text-navy-900 mb-3">Judul Detail</h3>
+            <div id="modal-body" class="text-sm text-slate-600 leading-relaxed space-y-2 mb-6"></div>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100">
+                <div id="modal-extra-actions" class="flex flex-wrap items-center gap-2"></div>
+                <button type="button" data-close-modal="detail-modal" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold">
+                    Tutup Informasi
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Login Admin HSE -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 sm:p-7 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-navy-900 text-gold-500 flex items-center justify-center">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-navy-900">Login Admin HSE</h3>
+                </div>
+                <button type="button" data-close-modal="login-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="login-form" class="space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-bold uppercase text-slate-700 mb-1">Username</label>
+                    <input id="login-username" type="text" required placeholder="admin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-bold uppercase text-slate-700 mb-1">Password</label>
+                    <input id="login-password" type="password" required placeholder="Masukkan password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                </div>
+                <p class="text-[11px] text-slate-500 bg-slate-50 rounded-lg p-2.5 border border-slate-200">
+                    Akses Admin membuka fitur Edit KPI, ubah status laporan, hapus arsip, upload SOP SMK3, dan kelola kegiatan.
+                </p>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold transition-colors">
+                    Masuk Dashboard Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ganti Password Admin -->
+    <div id="password-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <h3 class="font-display font-bold text-lg text-navy-900">Ganti Password Admin</h3>
+                <button type="button" data-close-modal="password-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="password-form" class="space-y-4">
+                <div>
+                    <label for="old-password" class="block text-xs font-bold uppercase text-slate-700 mb-1">Password Lama</label>
+                    <input id="old-password" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                </div>
+                <div>
+                    <label for="new-password" class="block text-xs font-bold uppercase text-slate-700 mb-1">Password Baru (min. 8 karakter)</label>
+                    <input id="new-password" type="password" required minlength="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
+                    Simpan Password Baru
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit KPI K3 -->
+    <div id="kpi-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <h3 class="font-display font-bold text-lg text-navy-900">Update Indikator Kinerja K3</h3>
+                <button type="button" data-close-modal="kpi-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="kpi-form" class="space-y-4">
+                <div>
+                    <label for="kpi-input-status" class="block text-xs font-bold uppercase text-slate-700 mb-1">Status Operasional K3</label>
+                    <select id="kpi-input-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                        <option value="Aman">Aman</option>
+                        <option value="Waspada">Waspada</option>
+                        <option value="Siaga">Siaga</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="kpi-input-hours" class="block text-xs font-bold uppercase text-slate-700 mb-1">Jam Kerja Aman</label>
+                        <input id="kpi-input-hours" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label for="kpi-input-lti" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kasus LTI</label>
+                        <input id="kpi-input-lti" type="number" min="0" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label for="kpi-input-apd" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kepatuhan APD (%)</label>
+                        <input id="kpi-input-apd" type="number" min="0" max="100" step="0.1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label for="kpi-input-audit" class="block text-xs font-bold uppercase text-slate-700 mb-1">Skor Audit (%)</label>
+                        <input id="kpi-input-audit" type="number" min="0" max="100" step="0.1" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold">
+                    Simpan Perubahan KPI
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Edit Laporan K3 -->
+    <div id="edit-report-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <h3 class="font-display font-bold text-lg text-navy-900">Edit &amp; Tindak Lanjut Laporan</h3>
+                <button type="button" data-close-modal="edit-report-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="edit-report-form" class="space-y-4">
+                <input type="hidden" id="edit-report-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-report-status" class="block text-xs font-bold uppercase text-slate-700 mb-1">Status</label>
+                        <select id="edit-report-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-report-risiko" class="block text-xs font-bold uppercase text-slate-700 mb-1">Tingkat Risiko</label>
+                        <select id="edit-report-risiko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="Rendah">Rendah</option>
+                            <option value="Sedang">Sedang</option>
+                            <option value="Tinggi">Tinggi</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="edit-report-lokasi" class="block text-xs font-bold uppercase text-slate-700 mb-1">Lokasi</label>
+                    <input id="edit-report-lokasi" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label for="edit-report-deskripsi" class="block text-xs font-bold uppercase text-slate-700 mb-1">Deskripsi Temuan</label>
+                    <textarea id="edit-report-deskripsi" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <div>
+                    <label for="edit-report-catatan" class="block text-xs font-bold uppercase text-slate-700 mb-1">Catatan Tindak Lanjut HSE</label>
+                    <textarea id="edit-report-catatan" rows="2" placeholder="Contoh: Perbaikan selesai dilakukan tim teknisi." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold">
+                    Simpan Update Laporan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Upload Dokumen SOP SMK3 -->
+    <div id="smk3-doc-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <h3 id="smk3-doc-modal-title" class="font-display font-bold text-lg text-navy-900">Upload Dokumen SOP SMK3</h3>
+                <button type="button" data-close-modal="smk3-doc-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="smk3-doc-form" class="space-y-4">
+                <input type="hidden" id="smk3-replace-id">
+                <div id="smk3-meta-fields" class="space-y-3">
+                    <div>
+                        <label for="smk3-title" class="block text-xs font-bold uppercase text-slate-700 mb-1">Judul Dokumen *</label>
+                        <input id="smk3-title" type="text" placeholder="Contoh: SOP Bekerja di Ketinggian" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label for="smk3-code" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kode Dokumen *</label>
+                        <input id="smk3-code" type="text" placeholder="Contoh: SOP-HSE-020" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label for="smk3-file" class="block text-xs font-bold uppercase text-slate-700 mb-1">File Dokumen (PDF/DOCX/XLSX/JPG/PNG) *</label>
+                    <input id="smk3-file" type="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-navy-900 file:text-white file:font-semibold">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
+                    Unggah Dokumen
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tambah / Edit Kegiatan HSE -->
+    <div id="activity-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                <h3 id="activity-modal-title" class="font-display font-bold text-lg text-navy-900">Tambah Kegiatan HSE</h3>
+                <button type="button" data-close-modal="activity-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="activity-form" class="space-y-3.5">
+                <input type="hidden" id="activity-id">
+                <div>
+                    <label for="activity-title" class="block text-xs font-bold uppercase text-slate-700 mb-1">Judul Kegiatan *</label>
+                    <input id="activity-title" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="activity-category" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kategori *</label>
+                        <select id="activity-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="harian">Rutin Harian</option>
+                            <option value="inspeksi">Inspeksi &amp; Audit</option>
+                            <option value="pelatihan">Pelatihan &amp; Simulasi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="activity-schedule" class="block text-xs font-bold uppercase text-slate-700 mb-1">Jadwal *</label>
+                        <input id="activity-schedule" type="text" required placeholder="Mingguan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label for="activity-summary" class="block text-xs font-bold uppercase text-slate-700 mb-1">Ringkasan *</label>
+                    <textarea id="activity-summary" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <div>
+                    <label for="activity-detail" class="block text-xs font-bold uppercase text-slate-700 mb-1">Detail Lengkap *</label>
+                    <textarea id="activity-detail" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold">
+                    Simpan Kegiatan
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi (di kiri bawah agar tidak menumpuk tombol Live Chat) -->
+    <div id="toast-notification" class="fixed bottom-5 left-5 z-50 hidden transform transition-all duration-300">
+        <div id="toast-box" class="bg-navy-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-emerald-500/40 flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-message" class="text-xs sm:text-sm font-medium">Pesan notifikasi</span>
+        </div>
+    </div>
+
+    <!-- Widget Floating Live Chat HSE -->
+    <div id="live-chat-widget" class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3">
+        <!-- Panel Chat -->
+        <div id="chat-panel" class="hidden w-[calc(100vw-2.5rem)] sm:w-96 h-[500px] max-h-[75vh] bg-white rounded-2xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden">
+            <!-- Header Chat -->
+            <div class="bg-navy-900 text-white px-4 py-3.5 flex items-center justify-between gap-2 border-b border-gold-500/40 shrink-0">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <button id="chat-back-btn" type="button" class="hidden w-7 h-7 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 items-center justify-center shrink-0" title="Kembali ke Inbox">
+                        <i class="fa-solid fa-arrow-left text-xs"></i>
+                    </button>
+                    <div class="w-9 h-9 rounded-xl bg-emerald-600/25 border border-emerald-400/40 text-emerald-300 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-headset"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="chat-header-title" class="font-display font-bold text-sm truncate">Live Chat HSE</h3>
+                        <p id="chat-header-status" class="text-[11px] text-emerald-300 flex items-center gap-1 truncate">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span>Siap melayani pertanyaan K3</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button id="chat-delete-room-btn" type="button" class="hidden w-7 h-7 rounded-lg bg-navy-800 hover:bg-rose-600 text-slate-200 items-center justify-center transition-colors" title="Hapus Riwayat Chat">
+                        <i class="fa-solid fa-trash text-[11px]"></i>
+                    </button>
+                    <button id="chat-close-btn" type="button" class="w-7 h-7 rounded-lg bg-navy-800 hover:bg-navy-700 text-slate-200 flex items-center justify-center" title="Tutup Chat">
+                        <i class="fa-solid fa-xmark text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- View 1: Intro Karyawan (Isi Nama & Departemen) -->
+            <div id="chat-intro-view" class="hidden flex-1 p-5 flex flex-col justify-center bg-slate-50">
+                <div class="text-center mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-navy-900 text-gold-500 mx-auto flex items-center justify-center mb-2.5 shadow">
+                        <i class="fa-solid fa-comments text-xl"></i>
+                    </div>
+                    <h4 class="font-display font-bold text-base text-navy-900">Hubungi Tim HSE Langsung</h4>
+                    <p class="text-xs text-slate-500 mt-1">Isi data singkat dulu biar tim HSE gampang membalas pesan lu.</p>
+                </div>
+                <form id="chat-intro-form" class="space-y-3">
+                    <div>
+                        <label for="chat-user-name" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Nama Anda *</label>
+                        <input id="chat-user-name" type="text" required minlength="2" placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900 bg-white">
+                    </div>
+                    <div>
+                        <label for="chat-user-dept" class="block text-[11px] font-bold uppercase text-slate-600 mb-1">Departemen / Divisi *</label>
+                        <select id="chat-user-dept" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900 bg-white">
+                            <option value="Operasional & Produksi">Operasional &amp; Produksi</option>
+                            <option value="Engineering & Maintenance">Engineering &amp; Maintenance</option>
+                            <option value="HSE & K3">HSE &amp; K3</option>
+                            <option value="Logistik & Gudang">Logistik &amp; Gudang</option>
+                            <option value="HRGA & Umum">HRGA &amp; Umum</option>
+                            <option value="Tamu / Kontraktor">Tamu / Kontraktor</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition-colors">
+                        Mulai Live Chat <i class="fa-solid fa-paper-plane ml-1 text-xs"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- View 2: Inbox Admin (Daftar Semua Percakapan) -->
+            <div id="chat-admin-inbox" class="hidden flex-1 overflow-y-auto chat-scroll bg-slate-50 divide-y divide-slate-200">
+                <div class="p-6 text-center text-xs text-slate-400">Belum ada pesan masuk.</div>
+            </div>
+
+            <!-- View 3: Ruang Percakapan (User maupun Admin) -->
+            <div id="chat-messages-view" class="hidden flex-1 flex flex-col min-h-0 bg-slate-50">
+                <!-- Bar Status Mode AI / Admin -->
+                <div id="chat-mode-bar" class="px-3.5 py-2 bg-emerald-50 border-b border-emerald-200 flex items-center justify-between gap-2 shrink-0 text-[11px]">
+                    <span id="chat-mode-label" class="font-semibold text-emerald-900 flex items-center gap-1.5 truncate">
+                        <i class="fa-solid fa-robot text-emerald-600"></i>
+                        <span>Dijawab oleh Asisten AI</span>
+                    </span>
+                    <button id="chat-handoff-btn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-navy-900 hover:bg-emerald-700 text-white font-bold text-[10px] transition-colors">
+                        Hubungi Admin
+                    </button>
+                </div>
+                <div id="chat-messages-list" class="flex-1 overflow-y-auto chat-scroll p-4 space-y-2.5"></div>
+                <form id="chat-send-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+                    <input id="chat-message-input" type="text" required maxlength="1000" placeholder="Tulis pertanyaan K3..." autocomplete="off" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                    <button id="chat-send-btn" type="submit" class="w-9 h-9 rounded-xl bg-navy-900 hover:bg-emerald-600 text-white flex items-center justify-center shrink-0 transition-colors" title="Kirim Pesan">
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tombol Bubble Mengambang -->
+        <button id="chat-toggle-btn" type="button" class="relative inline-flex items-center gap-2.5 px-4 py-3.5 rounded-full bg-navy-900 hover:bg-emerald-700 text-white shadow-2xl border border-gold-500/40 transition-all">
+            <i class="fa-solid fa-comments text-lg text-emerald-400"></i>
+            <span class="font-display font-bold text-xs sm:text-sm hidden sm:inline">Live Chat K3</span>
+            <span id="chat-unread-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[22px] h-[22px] px-1.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold flex items-center justify-center border-2 border-white shadow">0</span>
+        </button>
+    </div>
+
+    <!-- Area Khusus Cetak / Save as PDF -->
+    <div id="print-area"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/app.js"></script>
+</body>
+</html>

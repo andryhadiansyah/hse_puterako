@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin HSE | Dashboard Manajemen K3 PT PUTERAKO INTI BUANA</title>
+    <link rel="icon" type="image/jpeg" href="/assets/logo-puterako.jpg">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#060d1a',
+                            900: '#0B192C',
+                            800: '#132743',
+                            700: '#1E3A5F',
+                        },
+                        gold: {
+                            500: '#C5A059',
+                            600: '#B08A42',
+                            100: '#F9F3E6',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen">
+
+    <!-- =========================================================
+         VIEW LOGIN ADMIN HSE
+         ========================================================= -->
+    <div id="admin-login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800">
+        <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="p-8 pb-6 text-center border-b border-slate-100">
+                <div class="inline-flex h-14 px-4 rounded-2xl bg-white border border-slate-200 shadow-sm items-center justify-center mb-4">
+                    <img src="/assets/logo-puterako.jpg" alt="Logo PUTERAKO" class="h-10 w-auto object-contain">
+                </div>
+                <h1 class="font-display font-extrabold text-xl text-navy-900">Dashboard Admin HSE</h1>
+                <p class="text-xs text-slate-500 mt-1">Panel Manajemen K3 PT PUTERAKO INTI BUANA</p>
+            </div>
+            <form id="admin-login-form" class="p-8 space-y-4">
+                <div>
+                    <label for="login-username" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Username</label>
+                    <input id="login-username" type="text" required autocomplete="username" placeholder="Masukkan username admin" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                </div>
+                <div>
+                    <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">Password</label>
+                    <input id="login-password" type="password" required autocomplete="current-password" placeholder="Masukkan password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                </div>
+                <button id="login-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md transition-colors flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    <span>Masuk ke Dashboard</span>
+                </button>
+                <div class="pt-3 text-center">
+                    <a href="/" class="text-xs font-semibold text-slate-500 hover:text-navy-900 transition-colors">
+                        <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Portal Publik
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         VIEW DASHBOARD ADMIN HSE (SIDEBAR + MAIN CONTENT)
+         ========================================================= -->
+    <div id="admin-app" class="hidden min-h-screen flex">
+        <!-- Overlay Sidebar Mobile -->
+        <div id="sidebar-backdrop" class="hidden fixed inset-0 z-30 bg-navy-950/60 lg:hidden"></div>
+
+        <!-- Sidebar Navigasi -->
+        <aside id="admin-sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 bg-navy-950 text-slate-300 flex flex-col -translate-x-full lg:translate-x-0 transition-transform duration-200 border-r border-slate-800 shrink-0">
+            <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+                <div class="h-10 px-2 rounded-xl bg-white flex items-center justify-center shrink-0">
+                    <img src="/assets/logo-puterako.jpg" alt="PUTERAKO" class="h-7 w-auto object-contain">
+                </div>
+                <div class="min-w-0">
+                    <div class="font-display font-extrabold text-sm text-white truncate">Admin HSE</div>
+                    <div class="text-[10px] text-emerald-400 font-semibold uppercase tracking-wider">Panel Manajemen</div>
+                </div>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+                <button type="button" data-tab="overview" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white transition-colors">
+                    <i class="fa-solid fa-gauge-high w-4 text-center"></i>
+                    <span>Ringkasan</span>
+                </button>
+                <button type="button" data-tab="reports" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-clipboard-list w-4 text-center"></i>
+                    <span>Kelola Laporan</span>
+                </button>
+                <button type="button" data-tab="kpi" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-chart-line w-4 text-center"></i>
+                    <span>KPI K3</span>
+                </button>
+                <button type="button" data-tab="documents" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-folder-open w-4 text-center"></i>
+                    <span>Dokumen SMK3</span>
+                </button>
+                <button type="button" data-tab="activities" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-calendar-days w-4 text-center"></i>
+                    <span>Kegiatan HSE</span>
+                </button>
+                <button type="button" data-tab="chat" class="nav-tab w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <span class="flex items-center gap-3">
+                        <i class="fa-solid fa-headset w-4 text-center"></i>
+                        <span>Live Chat Inbox</span>
+                    </span>
+                    <span id="sidebar-chat-badge" class="hidden min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                </button>
+                <button type="button" data-tab="settings" class="nav-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-navy-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-gear w-4 text-center"></i>
+                    <span>Pengaturan</span>
+                </button>
+            </nav>
+
+            <div class="p-3 border-t border-slate-800 space-y-1.5">
+                <a href="/" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-navy-800 hover:text-white transition-colors">
+                    <i class="fa-solid fa-globe w-4 text-center"></i>
+                    <span>Lihat Portal Publik</span>
+                </a>
+                <button id="admin-logout-btn" type="button" class="w-full flex items-center gap-3 px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-600/20 hover:text-rose-300 transition-colors">
+                    <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                    <span>Keluar Admin</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Konten Utama -->
+        <div class="flex-1 flex flex-col min-w-0">
+            <!-- Top Bar Dashboard -->
+            <header class="sticky top-0 z-20 bg-white border-b border-slate-200 px-4 sm:px-6 h-16 flex items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-center gap-3 min-w-0">
+                    <button id="sidebar-open-btn" type="button" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <h2 id="page-title" class="font-display font-extrabold text-lg text-navy-900 truncate">Ringkasan K3</h2>
+                </div>
+                <div class="flex items-center gap-3 shrink-0">
+                    <span id="top-clock" class="hidden sm:inline-block text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">00:00:00 WIB</span>
+                    <div class="flex items-center gap-2 text-xs">
+                        <div class="w-8 h-8 rounded-full bg-navy-900 text-gold-500 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-user-shield text-xs"></i>
+                        </div>
+                        <span id="admin-user-label" class="hidden md:inline font-semibold text-navy-900">Administrator HSE</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Container Tab -->
+            <main class="flex-1 p-4 sm:p-6 space-y-6">
+
+                <!-- TAB 1: RINGKASAN -->
+                <section id="tab-overview" class="tab-panel space-y-6">
+                    <!-- Alert Risiko Tinggi -->
+                    <div id="admin-high-risk-alert" class="hidden rounded-2xl bg-rose-50 border border-rose-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 shrink-0 rounded-xl bg-rose-600 text-white flex items-center justify-center">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-display font-bold text-sm text-rose-900">Temuan Risiko Tinggi Aktif</h3>
+                                <p id="admin-high-risk-text" class="text-xs text-rose-700 mt-0.5"></p>
+                            </div>
+                        </div>
+                        <button id="overview-filter-high-btn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shrink-0">
+                            Tindak Lanjuti
+                        </button>
+                    </div>
+
+                    <!-- Kartu KPI -->
+                    <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-slate-500">Jam Kerja Aman</span>
+                                <i class="fa-solid fa-clock-rotate-left text-emerald-600"></i>
+                            </div>
+                            <div id="ov-safe-hours" class="font-display font-extrabold text-2xl text-navy-900">-</div>
+                            <span id="ov-status-pill" class="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Status: Aman</span>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-slate-500">Kasus LTI</span>
+                                <i class="fa-solid fa-award text-gold-600"></i>
+                            </div>
+                            <div id="ov-lti" class="font-display font-extrabold text-2xl text-navy-900">-</div>
+                            <div class="text-[11px] text-slate-500 mt-2">Tahun berjalan</div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-slate-500">Kepatuhan APD</span>
+                                <i class="fa-solid fa-user-shield text-sky-600"></i>
+                            </div>
+                            <div id="ov-apd" class="font-display font-extrabold text-2xl text-navy-900">-</div>
+                            <div class="text-[11px] text-slate-500 mt-2">Audit internal: <strong id="ov-audit">-</strong></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-semibold text-slate-500">Status Laporan</span>
+                                <i class="fa-solid fa-clipboard-check text-navy-700"></i>
+                            </div>
+                            <div id="ov-total-reports" class="font-display font-extrabold text-2xl text-navy-900">0</div>
+                            <div class="flex items-center gap-2 mt-2 text-[11px] font-semibold">
+                                <span class="text-amber-700">Open: <span id="ov-open">0</span></span>
+                                <span class="text-sky-700">Proses: <span id="ov-progress">0</span></span>
+                                <span class="text-emerald-700">Closed: <span id="ov-closed">0</span></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grafik Analitik -->
+                    <div class="grid md:grid-cols-3 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <h3 class="font-display font-bold text-sm text-navy-900 mb-3">Distribusi Risiko</h3>
+                            <div id="ov-chart-risk" class="space-y-3 text-xs"></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <h3 class="font-display font-bold text-sm text-navy-900 mb-3">Laporan per Departemen</h3>
+                            <div id="ov-chart-dept" class="space-y-3 text-xs"></div>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <h3 class="font-display font-bold text-sm text-navy-900 mb-3">Tren Bulanan (6 Bulan)</h3>
+                            <div id="ov-chart-month" class="space-y-2.5 text-xs"></div>
+                        </div>
+                    </div>
+
+                    <!-- 5 Laporan Terbaru -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-display font-bold text-base text-navy-900">Laporan K3 Terbaru</h3>
+                            <button type="button" data-goto-tab="reports" class="text-xs font-bold text-emerald-700 hover:underline">
+                                Lihat Semua <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 text-[11px] uppercase text-slate-500 font-bold border-b border-slate-200">
+                                    <tr>
+                                        <th class="py-3 px-4">Tanggal</th>
+                                        <th class="py-3 px-4">Pelapor</th>
+                                        <th class="py-3 px-4">Jenis &amp; Lokasi</th>
+                                        <th class="py-3 px-4">Risiko</th>
+                                        <th class="py-3 px-4">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ov-recent-reports" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: KELOLA LAPORAN -->
+                <section id="tab-reports" class="tab-panel hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-5 border-b border-slate-200 space-y-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="font-display font-bold text-lg text-navy-900">Arsip &amp; Tindak Lanjut Laporan K3</h3>
+                                    <p class="text-xs text-slate-500">Edit status, tambah catatan, cetak PDF ber-kop, atau export CSV.</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span id="rep-total-badge" class="px-3 py-1.5 rounded-xl bg-navy-900 text-white text-xs font-semibold">Total: 0</span>
+                                    <button id="rep-print-recap-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-navy-900 text-white text-xs font-semibold">
+                                        <i class="fa-solid fa-print"></i> Cetak / PDF
+                                    </button>
+                                    <a id="rep-export-csv-btn" href="/api/reports/export/csv" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+                                        <i class="fa-solid fa-file-csv"></i> Export CSV
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-12 gap-2.5">
+                                <div class="sm:col-span-4 relative">
+                                    <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                                    <input id="rep-search" type="text" placeholder="Cari pelapor, lokasi, jenis, file..." class="w-full pl-8 pr-3 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-navy-900">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <input id="rep-month" type="month" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <select id="rep-dept" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs">
+                                        <option value="all">Semua Divisi</option>
+                                        <option value="Operasional & Produksi">Operasional &amp; Produksi</option>
+                                        <option value="Engineering & Maintenance">Engineering &amp; Maintenance</option>
+                                        <option value="HSE & K3">HSE &amp; K3</option>
+                                        <option value="Logistik & Gudang">Logistik &amp; Gudang</option>
+                                        <option value="HRGA & Umum">HRGA &amp; Umum</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <select id="rep-risk" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs">
+                                        <option value="all">Semua Risiko</option>
+                                        <option value="Tinggi">Tinggi</option>
+                                        <option value="Sedang">Sedang</option>
+                                        <option value="Rendah">Rendah</option>
+                                    </select>
+                                </div>
+                                <div class="sm:col-span-2 flex gap-1.5">
+                                    <select id="rep-status" class="flex-1 min-w-0 px-2 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs">
+                                        <option value="all">Status</option>
+                                        <option value="Open">Open</option>
+                                        <option value="In Progress">In Progress</option>
+                                        <option value="Closed">Closed</option>
+                                    </select>
+                                    <button id="rep-reset-btn" type="button" class="px-2.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs" title="Reset Filter">
+                                        <i class="fa-solid fa-rotate-left"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                                    <tr>
+                                        <th class="py-3.5 px-4">Tanggal &amp; Pelapor</th>
+                                        <th class="py-3.5 px-4">Jenis &amp; Lokasi</th>
+                                        <th class="py-3.5 px-4">Risiko / Status</th>
+                                        <th class="py-3.5 px-4">Lampiran</th>
+                                        <th class="py-3.5 px-4 text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rep-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 3: KPI K3 -->
+                <section id="tab-kpi" class="tab-panel hidden">
+                    <div class="max-w-2xl bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
+                        <h3 class="font-display font-bold text-lg text-navy-900 mb-1">Update Indikator Kinerja K3</h3>
+                        <p class="text-xs text-slate-500 mb-6">Perubahan langsung tampil di halaman depan Portal Publik.</p>
+                        <form id="kpi-form" class="space-y-4">
+                            <div>
+                                <label for="kpi-status" class="block text-xs font-bold uppercase text-slate-700 mb-1">Status Operasional K3</label>
+                                <select id="kpi-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                    <option value="Aman">Aman</option>
+                                    <option value="Waspada">Waspada</option>
+                                    <option value="Siaga">Siaga</option>
+                                </select>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label for="kpi-hours" class="block text-xs font-bold uppercase text-slate-700 mb-1">Jam Kerja Aman</label>
+                                    <input id="kpi-hours" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                                <div>
+                                    <label for="kpi-lti" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kasus LTI</label>
+                                    <input id="kpi-lti" type="number" min="0" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                                <div>
+                                    <label for="kpi-apd" class="block text-xs font-bold uppercase text-slate-700 mb-1">Tingkat Kepatuhan APD (%)</label>
+                                    <input id="kpi-apd" type="number" min="0" max="100" step="0.1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                                <div>
+                                    <label for="kpi-audit" class="block text-xs font-bold uppercase text-slate-700 mb-1">Skor Audit Internal SMK3 (%)</label>
+                                    <input id="kpi-audit" type="number" min="0" max="100" step="0.1" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                                </div>
+                            </div>
+                            <div class="pt-2 flex items-center justify-between gap-3">
+                                <span id="kpi-last-info" class="text-xs text-slate-500"></span>
+                                <button type="submit" class="px-6 py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors">
+                                    <i class="fa-solid fa-floppy-disk mr-1.5"></i> Simpan KPI
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- TAB 4: DOKUMEN SMK3 -->
+                <section id="tab-documents" class="tab-panel hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100 mb-5">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-navy-900">Direktori Dokumen Induk &amp; SOP SMK3</h3>
+                                <p class="text-xs text-slate-500">Upload file SOP baru, ganti revisi file lama, atau hapus dokumen.</p>
+                            </div>
+                            <button id="doc-add-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+                                <i class="fa-solid fa-upload"></i> Upload SOP Baru
+                            </button>
+                        </div>
+                        <div id="doc-grid" class="grid md:grid-cols-2 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: KEGIATAN HSE -->
+                <section id="tab-activities" class="tab-panel hidden space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 border-b border-slate-100 mb-5">
+                            <div>
+                                <h3 class="font-display font-bold text-lg text-navy-900">Manajemen Kegiatan Rutin HSE</h3>
+                                <p class="text-xs text-slate-500">Tambah, edit, atau hapus program kerja yang tampil di portal publik.</p>
+                            </div>
+                            <button id="act-add-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold">
+                                <i class="fa-solid fa-plus"></i> Tambah Kegiatan
+                            </button>
+                        </div>
+                        <div id="act-grid" class="grid md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                    </div>
+                </section>
+
+                <!-- TAB 6: INBOX LIVE CHAT (SPLIT SCREEN) -->
+                <section id="tab-chat" class="tab-panel hidden">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden grid md:grid-cols-12 h-[calc(100vh-9.5rem)] min-h-[480px]">
+                        <!-- Daftar Percakapan -->
+                        <div class="md:col-span-4 border-r border-slate-200 flex flex-col min-h-0">
+                            <div class="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+                                <div>
+                                    <h3 class="font-display font-bold text-sm text-navy-900">Daftar Percakapan</h3>
+                                    <p class="text-[11px] text-slate-500">Prioritas chat butuh Admin di atas</p>
+                                </div>
+                                <button id="chat-refresh-btn" type="button" class="p-2 rounded-lg hover:bg-slate-200 text-slate-600 text-xs" title="Muat Ulang">
+                                    <i class="fa-solid fa-rotate"></i>
+                                </button>
+                            </div>
+                            <div id="chat-rooms-list" class="flex-1 overflow-y-auto chat-scroll divide-y divide-slate-100"></div>
+                        </div>
+
+                        <!-- Area Pesan -->
+                        <div class="md:col-span-8 flex flex-col min-h-0 bg-slate-50">
+                            <div id="chat-thread-empty" class="flex-1 flex flex-col items-center justify-center text-slate-400 text-xs p-6 text-center">
+                                <i class="fa-regular fa-comments text-4xl text-slate-300 mb-3"></i>
+                                <p>Pilih salah satu percakapan di sebelah kiri untuk membaca atau membalas pesan.</p>
+                            </div>
+
+                            <div id="chat-thread-active" class="hidden flex-1 flex flex-col min-h-0">
+                                <div class="p-4 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div id="chat-active-name" class="font-display font-bold text-sm text-navy-900 truncate">-</div>
+                                        <div id="chat-active-dept" class="text-[11px] text-slate-500">-</div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        <button id="chat-toggle-mode-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-navy-900 text-white text-xs font-semibold"></button>
+                                        <button id="chat-delete-btn" type="button" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs font-semibold transition-colors">
+                                            <i class="fa-solid fa-trash mr-1"></i> Hapus
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="chat-thread-messages" class="flex-1 overflow-y-auto chat-scroll p-4 space-y-2.5"></div>
+                                <form id="chat-reply-form" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+                                    <input id="chat-reply-input" type="text" required maxlength="1000" placeholder="Ketik balasan sebagai Admin HSE..." autocomplete="off" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-navy-900">
+                                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-600 text-white text-sm font-semibold transition-colors">
+                                        <i class="fa-solid fa-paper-plane mr-1"></i> Kirim
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 7: PENGATURAN & BACKUP -->
+                <section id="tab-settings" class="tab-panel hidden grid md:grid-cols-2 gap-6 max-w-4xl">
+                    <!-- Ganti Password -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                        <h3 class="font-display font-bold text-base text-navy-900 mb-1">Ganti Password Admin</h3>
+                        <p class="text-xs text-slate-500 mb-4">Disarankan segera ganti password default.</p>
+                        <form id="pw-form" class="space-y-3.5">
+                            <div>
+                                <label for="pw-old" class="block text-xs font-bold uppercase text-slate-700 mb-1">Password Lama</label>
+                                <input id="pw-old" type="password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <div>
+                                <label for="pw-new" class="block text-xs font-bold uppercase text-slate-700 mb-1">Password Baru (min. 8 karakter)</label>
+                                <input id="pw-new" type="password" required minlength="8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+                            </div>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">
+                                Simpan Password Baru
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Backup & Info Integrasi -->
+                    <div class="space-y-6">
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+                            <h3 class="font-display font-bold text-base text-navy-900 mb-1">Backup Database SQLite</h3>
+                            <p class="text-xs text-slate-500 mb-4">Unduh salinan file <code class="bg-slate-100 px-1 rounded">hse.db</code> berisi seluruh laporan, KPI, SOP, kegiatan &amp; riwayat chat.</p>
+                            <button id="settings-backup-btn" type="button" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold">
+                                <i class="fa-solid fa-database text-gold-500"></i> Download Backup (.db)
+                            </button>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 text-xs space-y-2">
+                            <h3 class="font-display font-bold text-base text-navy-900 mb-2">Info Integrasi (.env)</h3>
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">WhatsApp Hotline:</span><strong id="info-wa">-</strong></div>
+                            <div class="flex justify-between gap-2"><span class="text-slate-500">Email Notifikasi:</span><strong id="info-email">-</strong></div>
+                            <p class="text-[11px] text-slate-400 pt-2 border-t border-slate-100">Ubah nilai <code>WHATSAPP_HOTLINE</code>, <code>ALERT_EMAIL</code>, <code>ALERT_WEBHOOK_URL</code>, atau <code>GEMINI_API_KEY</code> di file <code>.env</code>.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Detail / Preview Laporan -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <span id="modal-badge" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">Detail</span>
+                <button type="button" data-close-modal="detail-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <h3 id="modal-title" class="font-display font-bold text-lg text-navy-900 mb-3">Judul</h3>
+            <div id="modal-body" class="text-sm text-slate-600 space-y-2 mb-5"></div>
+            <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-slate-100">
+                <div id="modal-extra-actions" class="flex flex-wrap items-center gap-2"></div>
+                <button type="button" data-close-modal="detail-modal" class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-semibold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Edit Laporan -->
+    <div id="edit-report-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="font-display font-bold text-lg text-navy-900">Edit &amp; Tindak Lanjut Laporan</h3>
+                <button type="button" data-close-modal="edit-report-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="edit-report-form" class="space-y-3.5">
+                <input type="hidden" id="edit-report-id">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="edit-report-status" class="block text-xs font-bold uppercase text-slate-700 mb-1">Status</label>
+                        <select id="edit-report-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="Open">Open</option>
+                            <option value="In Progress">In Progress</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="edit-report-risiko" class="block text-xs font-bold uppercase text-slate-700 mb-1">Risiko</label>
+                        <select id="edit-report-risiko" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="Rendah">Rendah</option>
+                            <option value="Sedang">Sedang</option>
+                            <option value="Tinggi">Tinggi</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="edit-report-lokasi" class="block text-xs font-bold uppercase text-slate-700 mb-1">Lokasi</label>
+                    <input id="edit-report-lokasi" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label for="edit-report-deskripsi" class="block text-xs font-bold uppercase text-slate-700 mb-1">Deskripsi</label>
+                    <textarea id="edit-report-deskripsi" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <div>
+                    <label for="edit-report-catatan" class="block text-xs font-bold uppercase text-slate-700 mb-1">Catatan Tindak Lanjut</label>
+                    <textarea id="edit-report-catatan" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan Perubahan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Tutup Laporan (Close-Out + Bukti Perbaikan) -->
+    <div id="close-report-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                        <i class="fa-solid fa-circle-check text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-navy-900">Tutup Laporan (Close)</h3>
+                        <p id="close-report-subtitle" class="text-[11px] text-slate-500">Laporan K3</p>
+                    </div>
+                </div>
+                <button type="button" data-close-modal="close-report-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="close-report-form" class="space-y-4">
+                <input type="hidden" id="close-report-id">
+                <div>
+                    <label for="close-report-note" class="block text-xs font-bold uppercase text-slate-700 mb-1">Catatan Penyelesaian / Tindak Lanjut *</label>
+                    <textarea id="close-report-note" rows="3" required minlength="3" placeholder="Contoh: Penutup kabel panel sudah diganti baru dan area sudah dinyatakan aman." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                </div>
+                <div>
+                    <label for="close-report-file" class="block text-xs font-bold uppercase text-slate-700 mb-1">Foto / Dokumen Bukti Perbaikan (Opsional)</label>
+                    <input id="close-report-file" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-emerald-700 file:text-white file:font-semibold">
+                    <p class="text-[10px] text-slate-400 mt-1">PDF, DOCX, XLSX, JPG, PNG (Maks. 10 MB)</p>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold shadow-sm transition-colors">
+                    <i class="fa-solid fa-circle-check mr-1.5"></i> Konfirmasi Laporan Closed
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Upload Dokumen SMK3 -->
+    <div id="doc-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 id="doc-modal-title" class="font-display font-bold text-lg text-navy-900">Upload Dokumen SOP</h3>
+                <button type="button" data-close-modal="doc-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="doc-form" class="space-y-3.5">
+                <input type="hidden" id="doc-replace-id">
+                <div id="doc-meta-fields" class="space-y-3">
+                    <div>
+                        <label for="doc-title" class="block text-xs font-bold uppercase text-slate-700 mb-1">Judul Dokumen *</label>
+                        <input id="doc-title" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label for="doc-code" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kode Dokumen *</label>
+                        <input id="doc-code" type="text" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label for="doc-file" class="block text-xs font-bold uppercase text-slate-700 mb-1">File Dokumen *</label>
+                    <input id="doc-file" type="file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-navy-900 file:text-white file:font-semibold">
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold">Unggah Dokumen</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Kegiatan HSE -->
+    <div id="act-modal" class="fixed inset-0 z-50 hidden bg-navy-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 id="act-modal-title" class="font-display font-bold text-lg text-navy-900">Tambah Kegiatan HSE</h3>
+                <button type="button" data-close-modal="act-modal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form id="act-form" class="space-y-3">
+                <input type="hidden" id="act-id">
+                <div>
+                    <label for="act-title" class="block text-xs font-bold uppercase text-slate-700 mb-1">Judul *</label>
+                    <input id="act-title" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="act-category" class="block text-xs font-bold uppercase text-slate-700 mb-1">Kategori *</label>
+                        <select id="act-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                            <option value="harian">Rutin Harian</option>
+                            <option value="inspeksi">Inspeksi &amp; Audit</option>
+                            <option value="pelatihan">Pelatihan &amp; Simulasi</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="act-schedule" class="block text-xs font-bold uppercase text-slate-700 mb-1">Jadwal *</label>
+                        <input id="act-schedule" type="text" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label for="act-summary" class="block text-xs font-bold uppercase text-slate-700 mb-1">Ringkasan *</label>
+                    <textarea id="act-summary" rows="2" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <div>
+                    <label for="act-detail" class="block text-xs font-bold uppercase text-slate-700 mb-1">Detail *</label>
+                    <textarea id="act-detail" rows="3" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-navy-900 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan Kegiatan</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifikasi -->
+    <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden">
+        <div id="toast-box" class="bg-navy-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-emerald-500/40 flex items-center gap-3">
+            <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
+            <span id="toast-message" class="text-xs sm:text-sm font-medium"></span>
+        </div>
+    </div>
+
+    <!-- Area Cetak / PDF Ber-kop PUTERAKO -->
+    <div id="print-area"></div>
+
+    <script src="/js/api.js"></script>
+    <script src="/js/admin.js"></script>
+</body>
+</html>
