@@ -17,10 +17,19 @@ const env = {
     'dev-only-hse-puterako-secret-change-this-in-production-env',
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '12h',
 
-  // Akun admin awal (hanya dipakai saat tabel users masih kosong)
+  // Akun admin awal (Super Admin)
   adminUsername: process.env.ADMIN_USERNAME || 'admin',
   adminPassword: process.env.ADMIN_PASSWORD || 'AdminHSE2026!',
   adminFullName: process.env.ADMIN_FULL_NAME || 'Administrator HSE',
+
+  // Akun default tambahan (Petugas HSE & Viewer / Direksi)
+  officerUsername: process.env.OFFICER_USERNAME || 'petugas_hse',
+  officerPassword: process.env.OFFICER_PASSWORD || 'PetugasHSE2026!',
+  officerFullName: process.env.OFFICER_FULL_NAME || 'Petugas HSE Lapangan',
+
+  viewerUsername: process.env.VIEWER_USERNAME || 'direksi',
+  viewerPassword: process.env.VIEWER_PASSWORD || 'DireksiHSE2026!',
+  viewerFullName: process.env.VIEWER_FULL_NAME || 'Direksi / Manajemen',
 
   corsOrigin: process.env.CORS_ORIGIN || '*',
   maxUploadMb: Math.max(1, Number(process.env.MAX_UPLOAD_MB) || 10),

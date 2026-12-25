@@ -65,8 +65,23 @@ window.HSEApi = (() => {
         {
           id: 1,
           username: 'admin',
+          password: 'AdminHSE2026!',
           fullName: 'Administrator HSE (Mode GitHub Pages)',
           role: 'super_admin',
+        },
+        {
+          id: 2,
+          username: 'petugas_hse',
+          password: 'PetugasHSE2026!',
+          fullName: 'Petugas HSE Lapangan',
+          role: 'hse_officer',
+        },
+        {
+          id: 3,
+          username: 'direksi',
+          password: 'DireksiHSE2026!',
+          fullName: 'Direksi / Manajemen',
+          role: 'viewer',
         },
       ],
       permits: [
@@ -340,10 +355,30 @@ window.HSEApi = (() => {
             {
               id: 1,
               username: parsed.admin?.username || 'admin',
+              password: parsed.admin?.password || 'AdminHSE2026!',
               fullName: parsed.admin?.fullName || 'Administrator HSE',
               role: 'super_admin',
             },
           ];
+        }
+        // Pastikan akun demo petugas_hse & direksi selalu ada di mode GitHub Pages
+        if (!parsed.users.some((u) => u.username === 'petugas_hse')) {
+          parsed.users.push({
+            id: 2,
+            username: 'petugas_hse',
+            password: 'PetugasHSE2026!',
+            fullName: 'Petugas HSE Lapangan',
+            role: 'hse_officer',
+          });
+        }
+        if (!parsed.users.some((u) => u.username === 'direksi')) {
+          parsed.users.push({
+            id: 3,
+            username: 'direksi',
+            password: 'DireksiHSE2026!',
+            fullName: 'Direksi / Manajemen',
+            role: 'viewer',
+          });
         }
         return parsed;
       }
@@ -577,34 +612,41 @@ window.HSEApi = (() => {
 
     login: async (username, password) => {
       const db = loadDb();
-      if (username === db.admin.username && password === db.admin.password) {
-        const token = `pages-demo-${Date.now()}`;
+      const matched =
+        db.users.find((u) => u.username === username && (u.password || (u.username === db.admin.username ? db.admin.password : '')) === password) ||
+        (username === db.admin.username && password === db.admin.password ? db.users[0] : null);
+      if (matched) {
+        const token = `pages-demo-${matched.id}-${Date.now()}`;
         setToken(token);
         return {
           success: true,
           data: {
             token,
             user: {
-              id: 1,
-              username: db.admin.username,
-              fullName: db.admin.fullName,
-              role: 'super_admin',
+              id: matched.id,
+              username: matched.username,
+              fullName: matched.fullName,
+              role: matched.role,
             },
           },
         };
       }
-      throw new Error('Username atau password salah. (Demo GitHub Pages: admin / AdminHSE2026!)');
+      throw new Error('Username atau password salah. (Demo: admin / petugas_hse / direksi)');
     },
     me: async () => {
-      if (!getToken()) throw new Error('Belum login.');
+      const tok = getToken();
+      if (!tok) throw new Error('Belum login.');
       const db = loadDb();
+      const idMatch = tok.match(/^pages-demo-(\d+)-/);
+      const found = idMatch ? db.users.find((u) => Number(u.id) === Number(idMatch[1])) : db.users[0];
+      const u = found || db.users[0];
       return {
         success: true,
         data: {
-          id: 1,
-          username: db.admin.username,
-          fullName: db.admin.fullName,
-          role: 'super_admin',
+          id: u.id,
+          username: u.username,
+          fullName: u.fullName,
+          role: u.role,
         },
       };
     },

@@ -6,15 +6,38 @@ const { get, run } = require('./database');
  * Mengisi data awal secara idempotent (hanya jika tabel terkait masih kosong).
  */
 async function seedDatabase() {
-  // 1. Seed akun admin HSE default
-  const userCount = get('SELECT COUNT(*) AS total FROM users');
-  if (!userCount || Number(userCount.total) === 0) {
-    const passwordHash = await bcrypt.hash(env.adminPassword, 10);
-    run(
-      `INSERT INTO users (username, password_hash, full_name, role)
-       VALUES (?, ?, ?, 'super_admin')`,
-      [env.adminUsername, passwordHash, env.adminFullName]
-    );
+  // 1. Seed akun default per role (tidak menimpa akun yang sudah ada)
+  const defaultUsers = [
+    {
+      username: env.adminUsername,
+      password: env.adminPassword,
+      fullName: env.adminFullName,
+      role: 'super_admin',
+    },
+    {
+      username: env.officerUsername,
+      password: env.officerPassword,
+      fullName: env.officerFullName,
+      role: 'hse_officer',
+    },
+    {
+      username: env.viewerUsername,
+      password: env.viewerPassword,
+      fullName: env.viewerFullName,
+      role: 'viewer',
+    },
+  ];
+
+  for (const u of defaultUsers) {
+    const existing = get('SELECT id FROM users WHERE username = ?', [u.username]);
+    if (!existing) {
+      const passwordHash = await bcrypt.hash(u.password, 10);
+      run(
+        `INSERT INTO users (username, password_hash, full_name, role)
+         VALUES (?, ?, ?, ?)`,
+        [u.username, passwordHash, u.fullName, u.role]
+      );
+    }
   }
 
   // 2. Seed KPI K3 awal (sesuai angka di frontend lu)
