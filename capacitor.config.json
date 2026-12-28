@@ -1,0 +1,6 @@
+{
+  "appId": "com.puterako.hse",
+  "appName": "HSE Puterako",
+  "webDir": "public",
+  "bundledWebRuntime": false
+}
