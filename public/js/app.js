@@ -2246,7 +2246,27 @@
             if (p.reviewNote) {
               rows.push({ label: 'Catatan HSE', text: p.reviewNote });
             }
-            openDetailModal(p.workType, `PTW: ${p.status}`, rows);
+            const isApproved =
+              String(p.status || '').toLowerCase() === 'approved' ||
+              String(p.status || '').toLowerCase() === 'disetujui';
+            let extraActions = '';
+            if (isApproved) {
+              const waLines = [
+                '*IZIN KERJA (PTW) DISETUJUI - PT PUTERAKO INTI BUANA*',
+                `Kode PTW: *${p.permitCode}*`,
+                `Status: *${p.status}*`,
+                `Jenis Pekerjaan: ${p.workType}`,
+                `Pemohon/Kontraktor: ${p.applicantName} (${p.department})`,
+                `Lokasi: ${p.location}`,
+                `Jadwal: ${p.startDatetime.replace('T', ' ')} s/d ${p.endDatetime.replace('T', ' ')}`,
+                `Uraian: ${p.workDescription}`,
+              ];
+              if (p.reviewedBy) waLines.push(`Disetujui Oleh: ${p.reviewedBy}`);
+              if (p.reviewNote) waLines.push(`Catatan HSE: ${p.reviewNote}`);
+              const waUrl = `https://wa.me/?text=${encodeURIComponent(waLines.join('\n'))}`;
+              extraActions = `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-colors"><i class="fa-brands fa-whatsapp text-base"></i> Kirim Hasil ke WhatsApp</a>`;
+            }
+            openDetailModal(p.workType, `PTW: ${p.status}`, rows, extraActions);
           } else {
             const res = await window.HSEApi.trackReport(code);
             const r = res.data;
