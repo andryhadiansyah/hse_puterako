@@ -326,22 +326,30 @@
         viewer: '<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold">Viewer</span>',
       };
       tbody.innerHTML = modState.users
-        .map(
-          (u) => `
+        .map((u) => {
+          const isSelf = Number(u.id) === Number(modState.currentUser.id);
+          const roleControl = isSelf
+            ? roleLabels[u.role] || esc(u.role)
+            : `<select data-user-role="${u.id}" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-navy-900 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                <option value="super_admin" ${u.role === 'super_admin' ? 'selected' : ''}>Super Admin</option>
+                <option value="hse_officer" ${u.role === 'hse_officer' ? 'selected' : ''}>Petugas HSE</option>
+                <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Viewer / Direksi</option>
+              </select>`;
+          return `
         <tr>
           <td class="py-2.5 px-3 font-bold text-navy-900">${esc(u.username)}</td>
           <td class="py-2.5 px-3">${esc(u.fullName)}</td>
-          <td class="py-2.5 px-3">${roleLabels[u.role] || esc(u.role)}</td>
+          <td class="py-2.5 px-3">${roleControl}</td>
           <td class="py-2.5 px-3 text-right">
             ${
-              Number(u.id) !== Number(modState.currentUser.id)
+              !isSelf
                 ? `<button type="button" data-user-delete="${u.id}" class="px-2.5 py-1 rounded bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-[11px] font-semibold">Hapus</button>`
                 : '<span class="text-[10px] text-slate-400">Sedang aktif</span>'
             }
           </td>
         </tr>
-      `
-        )
+      `;
+        })
         .join('');
     } catch (_err) {
       // Viewer / hse_officer diabaikan
@@ -509,6 +517,21 @@
         shared().showToast(err.message, 'error');
       }
     });
+    document.getElementById('users-table-body')?.addEventListener('change', async (e) => {
+      const sel = e.target.closest('[data-user-role]');
+      if (!sel) return;
+      const id = sel.getAttribute('data-user-role');
+      const role = sel.value;
+      try {
+        await window.HSEApi.updateUser(id, { role });
+        shared().showToast('Role akun berhasil diperbarui.');
+        await loadUsers();
+      } catch (err) {
+        shared().showToast(err.message || 'Gagal mengubah role akun.', 'error');
+        await loadUsers();
+      }
+    });
+
     document.getElementById('users-table-body')?.addEventListener('click', async (e) => {
       const btn = e.target.closest('button[data-user-delete]');
       if (!btn) return;

@@ -330,6 +330,54 @@
     document.getElementById('admin-login-screen').classList.remove('hidden');
   }
 
+  function isSuper() {
+    return Boolean(state.user && (state.user.role === 'super_admin' || state.user.role === 'admin'));
+  }
+
+  function isOperator() {
+    return Boolean(
+      state.user && ['super_admin', 'admin', 'hse_officer'].includes(state.user.role)
+    );
+  }
+
+  function applyRolePermissions() {
+    const canOperate = isOperator();
+    const canSuper = isSuper();
+
+    // Banner read-only khusus Viewer / Direksi
+    const viewerBanner = document.getElementById('viewer-readonly-banner');
+    if (viewerBanner) viewerBanner.classList.toggle('hidden', canOperate);
+
+    // Sembunyikan / tampilkan tombol aksi sesuai role
+    const kpiSaveBtn = document.getElementById('kpi-save-btn');
+    if (kpiSaveBtn) kpiSaveBtn.classList.toggle('hidden', !canOperate);
+
+    const kpiInputs = ['kpi-status', 'kpi-hours', 'kpi-lti', 'kpi-apd', 'kpi-audit'];
+    kpiInputs.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.disabled = !canOperate;
+    });
+
+    const docAddBtn = document.getElementById('doc-add-btn');
+    if (docAddBtn) docAddBtn.classList.toggle('hidden', !canOperate);
+
+    const actAddBtn = document.getElementById('act-add-btn');
+    if (actAddBtn) actAddBtn.classList.toggle('hidden', !canOperate);
+
+    const compAddBtn = document.getElementById('comp-add-btn');
+    if (compAddBtn) compAddBtn.classList.toggle('hidden', !canOperate);
+
+    // Tab Live Chat disembunyikan untuk Viewer (Direksi hanya lihat dashboard/laporan/PDF)
+    const chatNavBtn = document.querySelector('.nav-tab[data-tab="chat"]');
+    if (chatNavBtn) chatNavBtn.classList.toggle('hidden', !canOperate);
+
+    // Backup DB & Manajemen Akun khusus Super Admin
+    const backupCard = document.getElementById('settings-backup-card');
+    if (backupCard) backupCard.classList.toggle('hidden', !canSuper);
+    const usersCard = document.getElementById('users-management-card');
+    if (usersCard) usersCard.classList.toggle('hidden', !canSuper);
+  }
+
   async function showDashboard(user) {
     state.user = user;
     document.getElementById('admin-user-label').textContent =
@@ -340,21 +388,33 @@
         super_admin: 'Super Admin',
         admin: 'Super Admin',
         hse_officer: 'Petugas HSE',
-        viewer: 'Viewer',
+        viewer: 'Viewer / Direksi',
+      };
+      const styles = {
+        super_admin: 'bg-navy-900 text-gold-500 border-navy-800',
+        admin: 'bg-navy-900 text-gold-500 border-navy-800',
+        hse_officer: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        viewer: 'bg-sky-50 text-sky-700 border-sky-200',
       };
       rolePill.textContent = labels[user.role] || user.role;
+      rolePill.className = `hidden sm:inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase ${
+        styles[user.role] || styles.viewer
+      }`;
     }
     document.getElementById('admin-login-screen').classList.add('hidden');
     document.getElementById('admin-app').classList.remove('hidden');
 
-    await Promise.all([
-      loadKpi(),
-      loadReports(),
-      loadDocuments(),
-      loadActivities(),
-      loadChatRooms(),
-    ]);
-    connectAdminChatStream();
+    applyRolePermissions();
+
+    const tasks = [loadKpi(), loadReports(), loadDocuments(), loadActivities()];
+    if (isOperator()) {
+      tasks.push(loadChatRooms());
+    }
+    await Promise.all(tasks);
+
+    if (isOperator()) {
+      connectAdminChatStream();
+    }
     if (window.HSEAdminModules && typeof window.HSEAdminModules.init === 'function') {
       window.HSEAdminModules.init(user);
     }
@@ -539,14 +599,18 @@
               <td class="py-3.5 px-4 align-top">${att}</td>
               <td class="py-3.5 px-4 align-top text-right whitespace-nowrap space-x-1">
                 ${
-                  r.status !== 'Closed'
+                  isOperator() && r.status !== 'Closed'
                     ? `<button type="button" data-rep-action="close" data-id="${r.id}" class="p-2 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white" title="Tandai Closed"><i class="fa-solid fa-check"></i></button>`
                     : ''
                 }
                 <button type="button" data-rep-action="view" data-id="${r.id}" class="p-2 rounded-lg bg-slate-100 hover:bg-navy-900 hover:text-white" title="Detail & Preview"><i class="fa-solid fa-eye"></i></button>
                 <button type="button" data-rep-action="print" data-id="${r.id}" class="p-2 rounded-lg bg-slate-100 hover:bg-slate-700 hover:text-white" title="Cetak PDF"><i class="fa-solid fa-print"></i></button>
-                <button type="button" data-rep-action="edit" data-id="${r.id}" class="p-2 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white" title="Edit / Tindak Lanjut"><i class="fa-solid fa-pen"></i></button>
-                <button type="button" data-rep-action="delete" data-id="${r.id}" class="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+                ${
+                  isOperator()
+                    ? `<button type="button" data-rep-action="edit" data-id="${r.id}" class="p-2 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white" title="Edit / Tindak Lanjut"><i class="fa-solid fa-pen"></i></button>
+                       <button type="button" data-rep-action="delete" data-id="${r.id}" class="p-2 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white" title="Hapus"><i class="fa-solid fa-trash"></i></button>`
+                    : ''
+                }
               </td>
             </tr>
           `;
@@ -653,10 +717,11 @@
       `[HSE ${record.risiko.toUpperCase()}] ${record.jenis} - ${record.lokasi}`
     )}&body=${encodeURIComponent(shareText)}`;
 
-    const closeToggleBtn =
-      record.status !== 'Closed'
-        ? `<button type="button" data-modal-close-report="${record.id}" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold"><i class="fa-solid fa-check mr-1"></i>Tandai Closed</button>`
-        : `<button type="button" data-modal-reopen-report="${record.id}" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold"><i class="fa-solid fa-rotate-left mr-1"></i>Buka Lagi</button>`;
+    const closeToggleBtn = !isOperator()
+      ? ''
+      : record.status !== 'Closed'
+      ? `<button type="button" data-modal-close-report="${record.id}" class="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold"><i class="fa-solid fa-check mr-1"></i>Tandai Closed</button>`
+      : `<button type="button" data-modal-reopen-report="${record.id}" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold"><i class="fa-solid fa-rotate-left mr-1"></i>Buka Lagi</button>`;
 
     document.getElementById('modal-extra-actions').innerHTML = `
       ${closeToggleBtn}
@@ -699,8 +764,12 @@
               ? `<a href="${escapeHtml(d.downloadUrl)}" class="px-2.5 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-semibold"><i class="fa-solid fa-download"></i></a>`
               : ''
           }
-          <button type="button" data-doc-action="replace" data-id="${d.id}" data-title="${escapeHtml(d.title)}" class="px-2.5 py-1.5 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold" title="Upload / Ganti File"><i class="fa-solid fa-upload"></i></button>
-          <button type="button" data-doc-action="delete" data-id="${d.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs font-bold" title="Hapus"><i class="fa-solid fa-trash"></i></button>
+          ${
+            isOperator()
+              ? `<button type="button" data-doc-action="replace" data-id="${d.id}" data-title="${escapeHtml(d.title)}" class="px-2.5 py-1.5 rounded-lg bg-gold-500 text-navy-950 text-xs font-bold" title="Upload / Ganti File"><i class="fa-solid fa-upload"></i></button>
+                 <button type="button" data-doc-action="delete" data-id="${d.id}" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white text-xs font-bold" title="Hapus"><i class="fa-solid fa-trash"></i></button>`
+              : '<span class="text-[10px] text-slate-400">View only</span>'
+          }
         </div>
       </div>
     `
@@ -734,8 +803,12 @@
           <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
             <span class="text-slate-500 truncate">${escapeHtml(a.schedule)}</span>
             <div class="flex gap-1.5 shrink-0">
-              <button type="button" data-act-action="edit" data-id="${a.id}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white"><i class="fa-solid fa-pen"></i></button>
-              <button type="button" data-act-action="delete" data-id="${a.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white"><i class="fa-solid fa-trash"></i></button>
+              ${
+                isOperator()
+                  ? `<button type="button" data-act-action="edit" data-id="${a.id}" class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-600 hover:text-white"><i class="fa-solid fa-pen"></i></button>
+                     <button type="button" data-act-action="delete" data-id="${a.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white"><i class="fa-solid fa-trash"></i></button>`
+                  : '<span class="text-[10px] text-slate-400">View only</span>'
+              }
             </div>
           </div>
         </div>
