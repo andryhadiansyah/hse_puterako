@@ -993,9 +993,14 @@
 
     // Tombol Admin HSE di header sekarang langsung membuka halaman terpisah /admin
     document.getElementById('admin-logout-btn').addEventListener('click', logoutAdmin);
-    document
-      .getElementById('admin-backup-btn')
-      .addEventListener('click', async () => {
+    const adminBackupBtn = document.getElementById('admin-backup-btn');
+    if (adminBackupBtn) {
+      const currentUser = window.HSEApi?.getUser?.();
+      const isSuperAdmin =
+        currentUser &&
+        (currentUser.role === 'super_admin' || currentUser.role === 'admin');
+      adminBackupBtn.classList.toggle('hidden', !isSuperAdmin);
+      adminBackupBtn.addEventListener('click', async () => {
         try {
           await window.HSEApi.downloadBackup();
           showNotification('Backup database SQLite (.db) berhasil diunduh!');
@@ -1003,6 +1008,7 @@
           showNotification(err.message, 'error');
         }
       });
+    }
     document
       .getElementById('open-change-password-btn')
       .addEventListener('click', () => openModal('password-modal'));
